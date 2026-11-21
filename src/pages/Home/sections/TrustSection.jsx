@@ -66,7 +66,7 @@ const colorStyles = {
 
 const TrustSection = () => {
   return (
-    <section className="relative border-y border-slate-200/80 bg-white py-6 sm:py-8">
+    <section className="relative bg-white py-6 sm:py-8">
       <div className="container">
 
         {/* Section label */}
