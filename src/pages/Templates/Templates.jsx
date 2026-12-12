@@ -1,6 +1,7 @@
-
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "../../components/common/SmartLink";
+import { PRODUCT, START_URL } from "../../config/site";
+import { TEMPLATES } from "./templatesData";
 import {
   Search,
   SlidersHorizontal,
@@ -12,194 +13,41 @@ import {
   ChevronDown,
   FileText,
   BriefcaseBusiness,
+  Columns2,
+  RectangleVertical,
 } from "lucide-react";
 
-const categories = [
-  "All",
-  "Professional",
-  "Modern",
-  "Minimal",
-  "Creative",
-  "Executive",
-];
+/*
+ * The real templates of the app. templatesData.js and public/resume-templates/ are generated from
+ * the app by scripts/sync-templates.py — run it again after adding a template to the app.
+ */
+const categories = ["All", ...new Set(TEMPLATES.map((template) => template.category))];
 
-const templates = [
-  {
-    id: "professional-01",
-    name: "Professional Classic",
-    category: "Professional",
-    description: "A clean, traditional layout for any career.",
-    color: "#2563EB",
-    popularity: 98,
-    isPopular: true,
-    isNew: false,
-    layout: "classic",
-  },
-  {
-    id: "modern-01",
-    name: "Modern Edge",
-    category: "Modern",
-    description: "A contemporary design with a polished look.",
-    color: "#0891B2",
-    popularity: 95,
-    isPopular: true,
-    isNew: true,
-    layout: "modern",
-  },
-  {
-    id: "minimal-01",
-    name: "Minimal Focus",
-    category: "Minimal",
-    description: "Simple typography and distraction-free design.",
-    color: "#475569",
-    popularity: 92,
-    isPopular: false,
-    isNew: false,
-    layout: "minimal",
-  },
-  {
-    id: "creative-01",
-    name: "Creative Profile",
-    category: "Creative",
-    description: "A distinctive layout for creative professionals.",
-    color: "#7C3AED",
-    popularity: 89,
-    isPopular: false,
-    isNew: true,
-    layout: "creative",
-  },
-  {
-    id: "executive-01",
-    name: "Executive Pro",
-    category: "Executive",
-    description: "A confident layout for leadership roles.",
-    color: "#0F172A",
-    popularity: 96,
-    isPopular: true,
-    isNew: false,
-    layout: "executive",
-  },
-  {
-    id: "professional-02",
-    name: "Career Standard",
-    category: "Professional",
-    description: "A balanced format for experienced candidates.",
-    color: "#1D4ED8",
-    popularity: 87,
-    isPopular: false,
-    isNew: false,
-    layout: "standard",
-  },
-  {
-    id: "modern-02",
-    name: "Modern Simple",
-    category: "Modern",
-    description: "A fresh, structured design with clear sections.",
-    color: "#0E7490",
-    popularity: 90,
-    isPopular: false,
-    isNew: true,
-    layout: "modern",
-  },
-  {
-    id: "minimal-02",
-    name: "Essential",
-    category: "Minimal",
-    description: "A lightweight layout focused on your experience.",
-    color: "#64748B",
-    popularity: 84,
-    isPopular: false,
-    isNew: false,
-    layout: "minimal",
-  },
-];
+const LAYOUT_LABELS = {
+  "one-column": { label: "One column", icon: RectangleVertical },
+  "two-column": { label: "Two columns", icon: Columns2 },
+};
 
-function ResumePreview({ template }) {
-  const isModern = template.layout === "modern";
-  const isCreative = template.layout === "creative";
-  const isExecutive = template.layout === "executive";
-  const isMinimal = template.layout === "minimal";
-
+function ResumePreview({ template, eager = false }) {
   return (
-    <div className="flex h-full w-full justify-center overflow-hidden bg-slate-100 p-5 sm:p-7">
-      <div className="relative min-h-[310px] w-full max-w-[245px] origin-top scale-100 overflow-hidden bg-white p-4 shadow-lg transition-transform duration-300 group-hover:scale-[1.02]">
-        <div
-          className={`mb-4 ${
-            isModern || isCreative ? "flex gap-3" : ""
-          }`}
-        >
-          {(isModern || isCreative) && (
-            <div
-              className="h-12 w-12 shrink-0 rounded-lg"
-              style={{ backgroundColor: `${template.color}20` }}
-            />
-          )}
-
-          <div className="min-w-0 flex-1">
-            <div
-              className="mb-1 h-3 w-28 rounded-sm"
-              style={{ backgroundColor: template.color }}
-            />
-            <div className="mb-2 h-1.5 w-20 rounded bg-slate-300" />
-            <div className="h-1 w-24 rounded bg-slate-200" />
-          </div>
-        </div>
-
-        {isExecutive && (
-          <div
-            className="mb-4 h-1 w-full"
-            style={{ backgroundColor: template.color }}
-          />
-        )}
-
-        {!isMinimal && (
-          <div className="mb-4 border-t border-slate-200 pt-2">
-            <div
-              className="mb-2 h-1.5 w-20 rounded"
-              style={{ backgroundColor: template.color }}
-            />
-            <div className="space-y-1.5">
-              <div className="h-1 w-full rounded bg-slate-200" />
-              <div className="h-1 w-[92%] rounded bg-slate-200" />
-              <div className="h-1 w-[85%] rounded bg-slate-200" />
-            </div>
-          </div>
-        )}
-
-        {["Experience", "Education", "Skills"].map((section, index) => (
-          <div
-            key={section}
-            className="mb-4 border-t border-slate-200 pt-2"
-          >
-            <div
-              className="mb-2 h-1.5 w-16 rounded"
-              style={{
-                backgroundColor: isCreative
-                  ? template.color
-                  : "#334155",
-              }}
-            />
-            <div className="mb-1 h-1 w-24 rounded bg-slate-300" />
-            <div className="mb-1 h-1 w-full rounded bg-slate-200" />
-            <div className="h-1 w-[80%] rounded bg-slate-200" />
-            {index === 0 && (
-              <div className="mt-2 h-1 w-[90%] rounded bg-slate-200" />
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
+    <img
+      src={template.preview}
+      alt={`${template.name} resume template`}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      className="h-full w-full bg-slate-50 object-cover object-top"
+    />
   );
 }
 
 function Templates() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("popular");
+  const [sortBy, setSortBy] = useState("featured");
   const [selectedTemplate, setSelectedTemplate] = useState(null);
 
   const filteredTemplates = useMemo(() => {
-    let result = templates.filter((template) => {
+    let result = TEMPLATES.filter((template) => {
       const matchesCategory =
         activeCategory === "All" ||
         template.category === activeCategory;
@@ -215,19 +63,17 @@ function Templates() {
       return matchesCategory && matchesSearch;
     });
 
-    if (sortBy === "popular") {
-      result.sort((a, b) => b.popularity - a.popularity);
-    } else if (sortBy === "newest") {
-      result.sort((a, b) => Number(b.isNew) - Number(a.isNew));
-    } else if (sortBy === "name") {
-      result.sort((a, b) => a.name.localeCompare(b.name));
+    if (sortBy === "name") {
+      result = [...result].sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortBy === "one-column" || sortBy === "two-column") {
+      result = [...result].sort((a, b) => Number(b.layout === sortBy) - Number(a.layout === sortBy));
     }
 
     return result;
   }, [activeCategory, searchQuery, sortBy]);
 
   return (
-    <main className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white">
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-blue-100 bg-gradient-to-br from-[#F0F7FF] via-white to-[#ECFAFC] px-4 pb-14 pt-20 sm:pb-16 sm:pt-24">
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-200/30 blur-3xl" />
@@ -236,7 +82,7 @@ function Templates() {
         <div className="relative mx-auto max-w-5xl text-center">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm">
             <Sparkles size={15} />
-            Professionally designed resume templates
+            {PRODUCT.resumeTemplates} professionally designed templates
           </div>
 
           <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
@@ -247,9 +93,9 @@ function Templates() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
-            Explore professional, ATS-friendly resume templates. Choose
-            a design, customize it with AI, and create a resume that
-            helps you stand out.
+            Every template here is live in the editor. Pick a design, change
+            fonts, colours and layout anytime, and switch templates without
+            losing a single word.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-5 text-sm text-slate-600">
@@ -270,7 +116,7 @@ function Templates() {
       </section>
 
       {/* Sticky Search Bar - outside the hero */}
-      <div className="sticky top-[var(--navbar-height)] z-40 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md">
+      <div className="sticky top-20 z-40 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-xl border border-slate-200 bg-white p-2 transition focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-50">
           <Search className="ml-2 shrink-0 text-slate-400" size={19} />
 
@@ -329,9 +175,10 @@ function Templates() {
                 aria-label="Sort templates"
                 className="cursor-pointer bg-transparent text-sm font-medium text-slate-700 outline-none"
               >
-                <option value="popular">Most popular</option>
-                <option value="newest">Newest</option>
+                <option value="featured">Featured</option>
                 <option value="name">Name: A–Z</option>
+                <option value="one-column">One column first</option>
+                <option value="two-column">Two columns first</option>
               </select>
 
               <ChevronDown size={15} className="text-slate-400" />
@@ -387,7 +234,7 @@ function Templates() {
                   key={template.id}
                   className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-900/10"
                 >
-                  <div className="relative h-[310px] overflow-hidden">
+                  <div className="relative aspect-[210/297] overflow-hidden border-b border-slate-100">
                     <ResumePreview template={template} />
 
                     <div className="absolute inset-0 flex items-center justify-center bg-slate-950/0 opacity-0 transition duration-300 group-hover:bg-slate-950/35 group-hover:opacity-100">
@@ -400,18 +247,6 @@ function Templates() {
                         Preview template
                       </button>
                     </div>
-
-                    {template.isPopular && (
-                      <span className="absolute left-3 top-3 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white shadow-sm">
-                        Popular
-                      </span>
-                    )}
-
-                    {template.isNew && (
-                      <span className="absolute right-3 top-3 rounded-full bg-cyan-100 px-3 py-1 text-xs font-semibold text-cyan-800">
-                        New
-                      </span>
-                    )}
                   </div>
 
                   <div className="p-5">
@@ -420,13 +255,18 @@ function Templates() {
                         {template.name}
                       </h3>
 
-                      <span
-                        className="h-3 w-3 shrink-0 rounded-full"
-                        style={{ backgroundColor: template.color }}
-                      />
+                      {LAYOUT_LABELS[template.layout] && (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                          {(() => {
+                            const LayoutIcon = LAYOUT_LABELS[template.layout].icon;
+                            return <LayoutIcon size={12} />;
+                          })()}
+                          {LAYOUT_LABELS[template.layout].label}
+                        </span>
+                      )}
                     </div>
 
-                    <p className="mb-4 text-sm leading-5 text-slate-500">
+                    <p className="mb-4 line-clamp-2 text-sm leading-5 text-slate-500">
                       {template.description}
                     </p>
 
@@ -436,7 +276,7 @@ function Templates() {
                       </span>
 
                       <Link
-                        to={`/resume-builder?template=${template.id}`}
+                        to={START_URL}
                         className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 transition hover:gap-2.5 hover:text-blue-700"
                       >
                         Use template
@@ -495,7 +335,7 @@ function Templates() {
           </p>
 
           <Link
-            to="/resume-builder"
+            to={START_URL}
             className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-blue-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50"
           >
             Build my resume
@@ -540,12 +380,16 @@ function Templates() {
               </p>
             </div>
 
-            <div className="h-[390px] overflow-hidden rounded-xl border border-slate-200">
-              <ResumePreview template={selectedTemplate} />
+            <div className="overflow-hidden rounded-xl border border-slate-200">
+              <img
+                src={selectedTemplate.preview}
+                alt={`${selectedTemplate.name} resume template, full page`}
+                className="h-auto w-full"
+              />
             </div>
 
             <Link
-              to={`/resume-builder?template=${selectedTemplate.id}`}
+              to={START_URL}
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
               Use this template
@@ -554,7 +398,7 @@ function Templates() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

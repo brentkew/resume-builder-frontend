@@ -1,5 +1,6 @@
 
-import { Link } from "react-router-dom";
+import Link from "../../components/common/SmartLink";
+import { START_URL } from "../../config/site";
 import {
   ArrowRight,
   Sparkles,
@@ -105,7 +106,7 @@ function About() {
 
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link
-              to="/resume-builder"
+              to={START_URL}
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700"
             >
               Build your resume
@@ -353,7 +354,7 @@ function About() {
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              to="/resume-builder"
+              to={START_URL}
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700"
             >
               Create your resume

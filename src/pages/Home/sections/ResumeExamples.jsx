@@ -10,7 +10,8 @@ import {
   FileText,
 } from "lucide-react";
 
-import { Link } from "react-router-dom";
+import Link from "../../../components/common/SmartLink";
+import { APP_LINKS } from "../../../config/site";
 import { resumeExamplesData } from "../data";
 
 const icons = [
@@ -53,7 +54,7 @@ const ResumeExamples = () => {
             return (
               <Link
                 key={example.title}
-                to="/resume-examples"
+                to={APP_LINKS.resumeExamples}
                 className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
@@ -88,7 +89,7 @@ const ResumeExamples = () => {
         {/* Bottom CTA */}
         <div className="mt-12 text-center">
           <Link
-            to="/resume-examples"
+            to={APP_LINKS.resumeExamples}
             className="btn btn-secondary"
           >
             Explore All Resume Examples

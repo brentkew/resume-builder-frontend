@@ -1,305 +1,362 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import {
+  ArrowDown,
+  ArrowLeftRight,
   ArrowRight,
-  Check,
+  ArrowUp,
   Columns2,
   Crown,
   GripVertical,
-  LayoutTemplate,
   Maximize2,
   MoveVertical,
-  Sparkles,
-  X,
+  RotateCcw,
+  Shapes,
 } from "lucide-react";
+import Link from "../../../components/common/SmartLink";
+import { SectionHead, SectionOpener } from "../../../components/site/ui";
+import { Lightbox } from "./ASTCheckerShowCase/shared";
 
-import rearrangePreview from "../../../assets/images/resume-builder-re-arrange-screen.png";
+import editorScreen from "../../../assets/images/resume-builder-re-arrange-screen.png";
 
-const benefits = [
-  {
-    number: "01",
-    icon: MoveVertical,
-    title: "Rearrange with ease",
-    description:
-      "Drag experience, education, skills, and projects into the perfect order. Put your most relevant achievements where recruiters notice them first.",
-  },
-  {
-    number: "02",
-    icon: Columns2,
-    title: "Take control of columns",
-    description:
-      "Move supported sections between your sidebar and main content area to create a balanced, easy-to-read resume.",
-  },
-  {
-    number: "03",
-    icon: LayoutTemplate,
-    title: "Create your own layout",
-    description:
-      "Customize the structure around your career goals, highlight your strongest qualifications, and make every section count.",
-  },
-];
+/*
+ * Rearrange sections (Premium): a small working demo. Drag a section (or use the arrow buttons)
+ * to change its order or move it between the main column and the sidebar — the mini resume
+ * next to it follows. The real editor screenshot opens from the "See it in the editor" button.
+ */
 
-/* Full-size screenshot viewer */
-function Lightbox({ onClose }) {
-  useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
+/* lines: "t" = a title line (darker), the rest are text lines */
+const SECTIONS = {
+  experience: { label: "Experience", lines: ["t58%", "96%", "88%", "92%", "70%", "t52%", "94%", "86%", "64%"] },
+  projects: { label: "Projects", lines: ["t46%", "92%", "78%", "t40%", "88%", "60%"] },
+  education: { label: "Education", lines: ["t62%", "48%", "t54%", "40%"] },
+  skills: { label: "Skills", chips: ["CRM", "Forecasting", "B2B", "Negotiation", "Salesforce"] },
+  languages: { label: "Languages", lines: ["t50%", "70%", "t44%", "62%"] },
+  certificates: { label: "Certificates", lines: ["t80%", "50%", "t72%", "44%"] },
+};
 
+const START = {
+  main: ["experience", "projects", "education"],
+  side: ["skills", "languages", "certificates"],
+};
+
+const COLUMN_NAMES = { main: "Main column", side: "Sidebar" };
+
+/* ---------- mini resume ---------- */
+
+const MiniSection = ({ id, highlight, compact }) => {
+  const section = SECTIONS[id];
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="ResumePilot editor preview"
-      onClick={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm sm:p-8"
+      className={`rounded-md px-1.5 py-2 transition-colors duration-500 ${highlight ? "bg-marker/40" : ""}`}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative max-h-full max-w-6xl overflow-auto rounded-2xl bg-white p-2 shadow-2xl sm:p-3"
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          autoFocus
-          aria-label="Close preview"
-          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/80 text-white transition hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-        >
-          <X size={18} />
-        </button>
-        <img
-          src={rearrangePreview}
-          alt="ResumePilot editor showing resume section rearrangement"
-          className="block h-auto max-w-full rounded-xl"
-        />
-      </div>
+      <p className="text-[clamp(7px,0.75vw,9px)] font-bold uppercase tracking-[0.12em] text-brand">{section.label}</p>
+      <div className="mt-1.5 h-px bg-line" />
+      {section.chips ? (
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {section.chips.slice(0, compact ? 5 : 4).map((chip) => (
+            <span key={chip} className="rounded bg-brand-soft px-1 py-px text-[clamp(6px,0.6vw,8px)] font-semibold text-brand-dark">
+              {chip}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-2 space-y-[4px]">
+          {section.lines.map((line, i) => {
+            const title = line.startsWith("t");
+            return (
+              <div
+                key={i}
+                className={`rounded-full ${title ? "h-[4px] bg-ink/30" : "h-[3px] bg-ink/10"} ${title && i ? "!mt-[8px]" : ""}`}
+                style={{ width: title ? line.slice(1) : line }}
+              />
+            );
+          })}
+        </div>
+      )}
     </div>
   );
-}
+};
 
-export default function RearrangeSectionsFeature() {
-  const [previewOpen, setPreviewOpen] = useState(false);
+const MiniResume = ({ layout, highlight }) => (
+  <div aria-hidden="true" className="mx-auto aspect-[210/297] w-full max-w-[230px] overflow-hidden sm:max-w-[300px] lg:max-w-[360px] rounded-[4px] bg-white shadow-[0_30px_60px_-30px_rgba(14,26,43,0.5)] ring-1 ring-ink/5">
+    <div className="bg-ink px-[7%] py-[6%]">
+      <p className="font-display text-[clamp(11px,1.3vw,16px)] font-semibold text-white">Michelle Smith</p>
+      <p className="text-[clamp(7px,0.75vw,9px)] text-white/70">Key Account Manager</p>
+    </div>
+    <div className="grid h-full grid-cols-[1.75fr_1fr]">
+      <div className="space-y-1 p-[5%]">
+        {layout.main.map((id) => (
+          <MiniSection key={id} id={id} highlight={highlight === id} />
+        ))}
+      </div>
+      <div className="space-y-1 bg-paper p-[6%]">
+        {layout.side.map((id) => (
+          <MiniSection key={id} id={id} highlight={highlight === id} compact />
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+/* ---------- controls ---------- */
+
+const IconButton = ({ label, onClick, disabled, children }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
+    aria-label={label}
+    title={label}
+    className="flex h-7 w-7 items-center justify-center rounded-md text-ink-soft transition-colors hover:bg-paper hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:pointer-events-none disabled:opacity-30"
+  >
+    {children}
+  </button>
+);
+
+const Column = ({ column, ids, highlight, dragging, onMove, onSwap, onDragStart, onDrop }) => {
+  const [over, setOver] = useState(null); // index the dragged item would land on
+
+  const drop = (event, index) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setOver(null);
+    onDrop(column, index);
+  };
 
   return (
-    <section
-      aria-labelledby="rearrange-heading"
-      className="relative isolate overflow-hidden bg-gradient-to-br from-white via-[#F5F9FF] to-[#EFF6FF] py-16 sm:py-20 lg:py-24"
-    >
-      {/* Background decoration */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle,rgba(37,99,235,0.08)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_60%_55%_at_70%_45%,black,transparent)]"
-      />
-      <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-blue-200/25 blur-[100px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-cyan-200/25 blur-[100px]" />
-
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-        {/* Main showcase */}
-        <div className="grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
-          {/* ---------------- Left content ---------------- */}
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white py-1 pl-1 pr-3.5 text-[11px] font-bold uppercase tracking-wider text-blue-700 shadow-sm shadow-blue-100/60">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 text-white">
-                <Sparkles size={12} />
-              </span>
-              Complete creative control
-            </div>
-
-            <h2
-              id="rearrange-heading"
-              className="mt-6 text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-[46px]"
+    <div>
+      <p className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-wider text-ink-soft">
+        {COLUMN_NAMES[column]}
+        <span className="font-normal normal-case tracking-normal">{ids.length} sections</span>
+      </p>
+      <ul
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (over === null) setOver(ids.length);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setOver(null);
+        }}
+        onDrop={(e) => drop(e, ids.length)}
+        className={`mt-2.5 min-h-[56px] space-y-2 rounded-2xl border border-dashed p-2 transition-colors ${
+          dragging ? "border-brand/40 bg-brand-soft/40" : "border-transparent"
+        }`}
+      >
+        {ids.map((id, index) => (
+          <li
+            key={id}
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", id);
+              onDragStart(id);
+            }}
+            onDragEnd={() => onDragStart(null)}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setOver(index);
+            }}
+            onDrop={(e) => drop(e, index)}
+            className={`group relative flex cursor-grab items-center gap-2 rounded-xl border bg-white py-1.5 pl-2 pr-1.5 transition-all active:cursor-grabbing ${
+              highlight === id ? "border-brand shadow-[0_8px_20px_-12px_rgba(29,99,224,0.6)]" : "border-line hover:border-ink/20"
+            } ${dragging === id ? "opacity-40" : ""}`}
+          >
+            {over === index && dragging && dragging !== id && (
+              <span aria-hidden="true" className="absolute -top-[6px] left-2 right-2 h-[3px] rounded-full bg-brand" />
+            )}
+            <GripVertical size={16} className="shrink-0 text-ink-soft/50 group-hover:text-ink-soft" />
+            <span className="flex-1 text-[14px] font-semibold text-ink">{SECTIONS[id].label}</span>
+            <IconButton label={`Move ${SECTIONS[id].label} up`} onClick={() => onMove(column, index, -1)} disabled={index === 0}>
+              <ArrowUp size={15} />
+            </IconButton>
+            <IconButton label={`Move ${SECTIONS[id].label} down`} onClick={() => onMove(column, index, 1)} disabled={index === ids.length - 1}>
+              <ArrowDown size={15} />
+            </IconButton>
+            <IconButton
+              label={`Move ${SECTIONS[id].label} to the ${column === "main" ? "sidebar" : "main column"}`}
+              onClick={() => onSwap(column, index)}
             >
-              Put every section
-              <span className="block bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 bg-clip-text pb-1 text-transparent">
-                exactly where it belongs.
-              </span>
-            </h2>
+              <ArrowLeftRight size={15} />
+            </IconButton>
+          </li>
+        ))}
+        {over === ids.length && dragging && <li aria-hidden="true" className="h-[3px] rounded-full bg-brand" />}
+      </ul>
+    </div>
+  );
+};
 
-            <p className="mt-5 max-w-lg text-[15px] leading-7 text-slate-600 sm:text-base sm:leading-8">
-              Your experience is unique. Your resume should be too. Rearrange
-              sections and organize your content so your best qualifications
-              come first.
-            </p>
+/* ---------- section ---------- */
 
-            {/* Benefits — numbered steps joined by a guide line */}
-            <ol className="relative mt-9 space-y-3">
-              <span
-                aria-hidden="true"
-                className="absolute bottom-10 left-[37px] top-10 w-px bg-gradient-to-b from-blue-200 via-cyan-200 to-transparent"
-              />
+const POINTS = [
+  { icon: MoveVertical, title: "Any order", text: "Lead with what matters most for this job." },
+  { icon: Columns2, title: "Main or sidebar", text: "Move supported sections between columns." },
+  { icon: Shapes, title: "Your structure", text: "Shape the page around the job you want." },
+];
 
-              {benefits.map((benefit) => {
-                const Icon = benefit.icon;
+const RearrangeSectionsShowcase = ({ index = "06" }) => {
+  const [layout, setLayout] = useState(START);
+  const [highlight, setHighlight] = useState(null);
+  const [dragging, setDragging] = useState(null);
+  const [zoomed, setZoomed] = useState(false);
+  const timer = useRef();
 
-                return (
-                  <li
-                    key={benefit.number}
-                    className="group relative flex gap-4 rounded-2xl border border-slate-200/80 bg-white/85 p-4 backdrop-blur-sm transition-all duration-300 hover:border-blue-200 hover:bg-white hover:shadow-[0_12px_32px_rgba(37,99,235,0.08)]"
-                  >
-                    {/* Icon */}
-                    <div className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-cyan-50 text-blue-600 transition-all duration-300 group-hover:scale-105 group-hover:border-blue-200 group-hover:from-blue-100 group-hover:to-cyan-100">
-                      <Icon size={19} strokeWidth={1.8} />
-                    </div>
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-                    {/* Content */}
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-1 flex items-center gap-2">
-                        <span className="rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold tracking-widest text-blue-600">
-                          {benefit.number}
-                        </span>
-                        <h3 className="text-[15px] font-bold text-slate-900 transition-colors group-hover:text-blue-700">
-                          {benefit.title}
-                        </h3>
-                      </div>
+  const flash = (id) => {
+    setHighlight(id);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setHighlight(null), 1400);
+  };
 
-                      <p className="text-[13px] leading-6 text-slate-600 sm:text-sm">
-                        {benefit.description}
-                      </p>
-                    </div>
+  const move = (column, index, step) => {
+    const ids = [...layout[column]];
+    const [id] = ids.splice(index, 1);
+    ids.splice(index + step, 0, id);
+    setLayout({ ...layout, [column]: ids });
+    flash(id);
+  };
 
-                    {/* Drag handle — echoes the feature itself */}
-                    <div
-                      aria-hidden="true"
-                      className="hidden shrink-0 items-center text-slate-300 transition-colors group-hover:text-blue-400 sm:flex"
-                    >
-                      <GripVertical size={18} />
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+  const swap = (column, index) => {
+    const other = column === "main" ? "side" : "main";
+    const id = layout[column][index];
+    setLayout({ [column]: layout[column].filter((x) => x !== id), [other]: [...layout[other], id] });
+    flash(id);
+  };
 
-            {/* CTA */}
-            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <Link
-                to="/pricing"
-                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:from-blue-700 hover:to-blue-600 hover:shadow-xl hover:shadow-blue-600/30 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 active:translate-y-0"
-              >
-                <Crown size={16} />
-                Explore Premium
-                <ArrowRight
-                  size={16}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </Link>
+  const dropInto = (column, index) => {
+    const id = dragging;
+    if (!id) return;
+    const from = layout.main.includes(id) ? "main" : "side";
+    const next = { main: [...layout.main], side: [...layout.side] };
+    const oldIndex = next[from].indexOf(id);
+    next[from].splice(oldIndex, 1);
+    const target = from === column && oldIndex < index ? index - 1 : index;
+    next[column].splice(target, 0, id);
+    setLayout(next);
+    setDragging(null);
+    flash(id);
+  };
 
-              <span className="inline-flex items-center gap-2 text-sm text-slate-600">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-                  <Check size={12} strokeWidth={3} />
+  const changed = layout.main.join() !== START.main.join() || layout.side.join() !== START.side.join();
+
+  return (
+    <section aria-labelledby="rearrange-heading" className="bg-paper py-20 sm:py-24">
+      <div className="container">
+        <SectionOpener index={index} label="Your layout" icon={Columns2} />
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-marker px-3 py-1 text-[12px] font-bold text-ink">
+              <Crown size={13} />
+              Premium
+            </span>
+            <SectionHead
+              title={
+                <span id="rearrange-heading">
+                  Put every section{" "}
+                  <span className="relative inline-block">
+                    <span aria-hidden="true" className="absolute -left-1 -right-1.5 bottom-[0.06em] -z-10 h-[0.32em] -rotate-1 rounded-[3px] bg-marker/90" />
+                    where it belongs.
+                  </span>
                 </span>
-                More control over your resume
-              </span>
-            </div>
+              }
+              intro="Applying for a technical role? Lead with projects. Changing careers? Put skills first. Try it below — drag a section or use the arrows."
+              className="relative z-0 mt-5 [&>h2]:mt-0"
+            />
           </div>
+          <Link
+            to="/pricing"
+            className="group inline-flex shrink-0 items-center gap-2 self-start rounded-lg bg-ink px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#1b2a40] lg:self-auto"
+          >
+            See Premium plans
+            <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
 
-          {/* ---------------- Right product preview ---------------- */}
-          <div className="relative mx-auto w-full max-w-[650px]">
-            {/* Soft background glow */}
-            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-56 w-56 rounded-full bg-blue-300/30 blur-[80px]" />
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-56 w-56 rounded-full bg-cyan-300/25 blur-[80px]" />
-
-            {/* Screenshot frame */}
-            <div className="relative overflow-hidden rounded-2xl border border-blue-100/80 bg-white shadow-[0_30px_80px_-20px_rgba(37,99,235,0.28)] sm:rounded-3xl">
-              {/* Browser-style top bar */}
-              <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/80 px-4 py-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-300" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
-                </div>
-
-                <span className="flex flex-1 items-center justify-center rounded-md bg-white px-3 py-1 text-[11px] font-semibold tracking-wide text-slate-400 ring-1 ring-slate-200/70">
-                  ResumePilot Editor
-                </span>
-
-                <span className="inline-flex items-center gap-1 rounded-md border border-blue-100 bg-gradient-to-r from-blue-50 to-cyan-50 px-2 py-1 text-[10px] font-bold text-blue-700">
-                  <Crown size={11} />
-                  PREMIUM
-                </span>
-              </div>
-
-              {/* Screenshot — natural ratio, click to enlarge */}
+        {/* demo */}
+        <div className="mt-12 grid gap-3 rounded-[28px] border border-line bg-white p-3 shadow-[0_30px_70px_-50px_rgba(14,26,43,0.45)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6">
+          <div className="p-3 sm:p-5 lg:py-7 lg:pl-6">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[15px] font-semibold text-ink">Sections</p>
               <button
                 type="button"
-                onClick={() => setPreviewOpen(true)}
-                aria-label="Enlarge editor preview"
-                className="group relative block w-full cursor-zoom-in bg-gradient-to-br from-slate-50 to-blue-50/60 p-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-blue-300 sm:p-3"
+                onClick={() => setLayout(START)}
+                disabled={!changed}
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand transition-opacity hover:text-brand-dark disabled:opacity-0"
               >
-                <img
-                  src={rearrangePreview}
-                  alt="ResumePilot editor showing resume section rearrangement"
-                  width={1301}
-                  height={855}
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-auto w-full rounded-xl ring-1 ring-slate-200/70 transition-transform duration-500 group-hover:scale-[1.01]"
-                />
-
-                <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-lg bg-slate-900/75 px-2.5 py-1.5 text-[11px] font-semibold text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:right-5 sm:top-5">
-                  <Maximize2 size={12} />
-                  Click to enlarge
-                </span>
+                <RotateCcw size={14} />
+                Reset
               </button>
             </div>
 
-            {/* Floating feature note */}
-            <div className="relative mx-auto mt-4 flex max-w-[90%] items-center gap-3 rounded-2xl border border-blue-100 bg-white/95 px-4 py-3 shadow-xl shadow-blue-900/10 backdrop-blur sm:absolute sm:-bottom-7 sm:-left-7 sm:mx-0 sm:mt-0 sm:max-w-[280px]">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-50 to-cyan-50 text-blue-600">
-                <MoveVertical size={18} />
-              </div>
+            <div className="mt-5 space-y-5">
+              {["main", "side"].map((column) => (
+                <Column
+                  key={column}
+                  column={column}
+                  ids={layout[column]}
+                  highlight={highlight}
+                  dragging={dragging}
+                  onMove={move}
+                  onSwap={swap}
+                  onDragStart={setDragging}
+                  onDrop={dropInto}
+                />
+              ))}
+            </div>
 
-              <div>
-                <p className="text-sm font-bold text-slate-900">
-                  Organize your resume
-                </p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Structure your content your way
-                </p>
-              </div>
+            <div className="mt-6 border-t border-line pt-5">
+              <button
+                type="button"
+                onClick={() => setZoomed(true)}
+                className="group inline-flex items-center gap-2 text-[14px] font-semibold text-ink hover:text-brand"
+              >
+                <Maximize2 size={15} />
+                See it in the real editor
+                <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* on phones the preview comes first, so a tap on the controls below shows its result */}
+          <div className="relative order-first flex items-center justify-center overflow-hidden rounded-[22px] bg-paper-deep px-[8%] py-8 lg:order-none lg:py-10">
+            <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgba(14,26,43,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(14,26,43,0.05)_1px,transparent_1px)] [background-size:28px_28px]" />
+            <div className="relative w-full">
+              <MiniResume layout={layout} highlight={highlight} />
+              <p className="mt-4 text-center text-[12px] text-ink-soft" aria-live="polite">
+                {highlight ? `${SECTIONS[highlight].label} moved` : "Live preview"}
+              </p>
             </div>
           </div>
         </div>
 
-        {/* ---------------- Bottom premium strip ---------------- */}
-        <div className="relative mt-20 overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-cyan-50 px-6 py-6 shadow-sm sm:px-8 sm:py-7">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-cyan-200/40 blur-3xl" />
-
-          <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-4">
-              <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm ring-1 ring-blue-100 sm:flex">
-                <Crown size={22} />
+        <ul className="mt-8 grid gap-6 sm:grid-cols-3">
+          {POINTS.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand ring-1 ring-line">
+                <Icon size={17} />
               </span>
-              <div>
-                <p className="text-base font-bold text-slate-900">
-                  More than a resume template.
-                </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  Get the flexibility to shape your resume around your career.
-                </p>
-              </div>
-            </div>
-
-            <Link
-              to="/pricing"
-              className="group inline-flex shrink-0 items-center gap-2 rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-bold text-blue-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
-            >
-              See premium plans
-              <ArrowRight
-                size={15}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </Link>
-          </div>
-        </div>
+              <span>
+                <span className="block text-[15px] font-semibold text-ink">{title}</span>
+                <span className="mt-0.5 block text-[14px] leading-relaxed text-ink-soft">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      {previewOpen && <Lightbox onClose={() => setPreviewOpen(false)} />}
+      {zoomed && (
+        <Lightbox
+          src={editorScreen}
+          alt="The ResumePilot editor with the rearrange sections panel"
+          caption="Rearranging sections in the editor"
+          onClose={() => setZoomed(false)}
+        />
+      )}
     </section>
   );
-}
+};
+
+export default RearrangeSectionsShowcase;

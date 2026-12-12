@@ -74,13 +74,13 @@ export default function ATSCheckerStep03() {
         }
       >
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Screenshot
+          {/* <Screenshot
             src={atsJobMatch}
             alt="Job match score comparing the resume with the job"
             caption="Job match score"
             aspect="aspect-[4/5]"
             color="pink"
-          />
+          /> */}
           <Screenshot
             src={atsResults}
             alt="ATS analysis results overview"

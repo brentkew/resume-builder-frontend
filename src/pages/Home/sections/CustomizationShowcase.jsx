@@ -1,3 +1,4 @@
+import { START_URL } from "../../../config/site";
 import React, { useState } from 'react';
 import { LayoutTemplate, Type, Palette, AlignLeft, CheckCircle2, Sparkles } from 'lucide-react';
 
@@ -196,7 +197,7 @@ export default function CustomizationShowcase() {
                 {activeTab === 'footer' ? "MICHELLE LOPEZ • Page 1 of 1" : "Fully customizable in 1 click."}
               </div>
               <a 
-                href="/builder" 
+                href={START_URL} 
                 className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-blue-600 text-slate-950 font-bold text-xs hover:opacity-90 transition shadow-lg shadow-cyan-500/20 text-center"
               >
                 Customize Your Resume Free →

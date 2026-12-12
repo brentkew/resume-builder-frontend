@@ -1,226 +1,175 @@
-import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Download,
-  LayoutTemplate,
-  Sparkles,
-  Check,
-  ArrowUpRight,
-} from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Download, FileText, Footprints, Sparkles } from "lucide-react";
+import Link from "../../../components/common/SmartLink";
+import { SectionHead, SectionOpener } from "../../../components/site/ui";
+import { PRODUCT, START_URL } from "../../../config/site";
+import { TEMPLATES } from "../../Templates/templatesData";
 
-const steps = [
+/*
+ * How it works: three steps from a blank page to a sent application, each with a small visual.
+ * Template thumbnails are real; the text in step 2 and the file name in step 3 are examples.
+ */
+
+const THUMBS = ["minimalistPro", "corporateBlue", "sageSplit"]
+  .map((id) => TEMPLATES.find((template) => template.id === id))
+  .filter(Boolean);
+
+/* ---------- visuals ---------- */
+
+const PickVisual = () => (
+  <div className="flex items-end justify-center gap-3">
+    {THUMBS.map((template, i) => {
+      const chosen = i === 1;
+      return (
+        <div
+          key={template.id}
+          className={`relative overflow-hidden rounded-[4px] bg-white ring-1 transition-transform duration-300 ${
+            chosen
+              ? "w-[38%] ring-2 ring-brand shadow-[0_18px_36px_-16px_rgba(29,99,224,0.6)] group-hover:-translate-y-1"
+              : "w-[28%] opacity-80 ring-ink/10"
+          }`}
+        >
+          <img src={template.preview} alt="" loading="lazy" decoding="async" className="aspect-[210/297] w-full object-cover object-top" />
+          {chosen && (
+            <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white">
+              <Check size={12} strokeWidth={3} />
+            </span>
+          )}
+        </div>
+      );
+    })}
+  </div>
+);
+
+const WriteVisual = () => (
+  <div className="mx-auto w-full max-w-[280px] space-y-2 text-[13px]">
+    <p className="rounded-xl bg-white px-3.5 py-2.5 text-ink-soft line-through decoration-ink/30 ring-1 ring-line">
+      Managed key accounts.
+    </p>
+    <p className="flex items-center justify-center gap-1.5 text-[12px] font-semibold text-brand">
+      <Sparkles size={13} />
+      Improve with AI
+    </p>
+    <p className="rounded-xl bg-white px-3.5 py-2.5 font-medium text-ink shadow-[0_14px_30px_-18px_rgba(29,99,224,0.55)] ring-2 ring-brand transition-transform duration-300 group-hover:-translate-y-1">
+      Grew 12 key accounts by 20% in 18 months.
+    </p>
+  </div>
+);
+
+const SendVisual = () => (
+  <div className="mx-auto w-full max-w-[280px] space-y-2.5">
+    <div className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_14px_30px_-18px_rgba(14,26,43,0.45)] ring-1 ring-line transition-transform duration-300 group-hover:-translate-y-1">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#fdecec] text-[#d92d20]">
+        <FileText size={17} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[13px] font-semibold text-ink">Michelle-Smith-Resume.pdf</span>
+        <span className="block text-[11px] text-ink-soft">1 page · ready to send</span>
+      </span>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
+        <Download size={15} />
+      </span>
+    </div>
+    <div className="flex justify-center gap-1.5">
+      {["A4", "US Letter", "TXT"].map((format) => (
+        <span key={format} className="rounded-md bg-white px-2 py-1 text-[11px] font-semibold text-ink-soft ring-1 ring-line">
+          {format}
+        </span>
+      ))}
+    </div>
+  </div>
+);
+
+const STEPS = [
   {
-    number: "01",
-    title: "Choose Your Template",
-    description:
-      "Start with a professionally designed template that matches your career, experience, and personal style.",
-    icon: LayoutTemplate,
-    label: "DESIGN",
-    color: "text-blue-400",
-    iconBg: "bg-blue-500/10",
-    iconBorder: "border-blue-400/20",
-    line: "from-blue-500",
+    title: "Pick a template",
+    text: `Start from one of ${PRODUCT.resumeTemplates} designs and make it your colours. Switch later — your text stays as it is.`,
+    visual: PickVisual,
   },
   {
-    number: "02",
-    title: "Create with AI",
-    description:
-      "Add your experience and let AI help you write stronger descriptions that highlight your skills and achievements.",
-    icon: Sparkles,
-    label: "BUILD",
-    color: "text-cyan-400",
-    iconBg: "bg-cyan-500/10",
-    iconBorder: "border-cyan-400/20",
-    line: "via-cyan-400",
+    title: "Fill it in, with AI help",
+    text: "Add your experience or import an old resume. AI helps turn plain duties into clear results.",
+    visual: WriteVisual,
   },
   {
-    number: "03",
-    title: "Download & Apply",
-    description:
-      "Review your finished resume, export your document, and confidently take the next step in your career.",
-    icon: Download,
-    label: "LAUNCH",
-    color: "text-indigo-400",
-    iconBg: "bg-indigo-500/10",
-    iconBorder: "border-indigo-400/20",
-    line: "to-indigo-400",
+    title: "Download and apply",
+    text: "Get a print-ready PDF or plain text for online forms — and add a matching cover letter.",
+    visual: SendVisual,
   },
 ];
 
-const HowItWorks = () => {
-  return (
-    <section className="relative isolate overflow-hidden bg-[#090E19] py-20 sm:py-24 lg:py-28">
+/* ---------- section ---------- */
 
-      {/* BACKGROUND */}
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute left-1/2 top-0 h-[420px] w-[800px] -translate-x-1/2 rounded-full bg-blue-600/[0.07] blur-[140px]" />
+const HowItWorks = ({ index = "08" }) => (
+  <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-24 bg-paper py-20 sm:py-24">
+    <div className="container">
+      <SectionOpener center index={index} label="How it works" icon={Footprints} />
 
-        <div className="absolute bottom-0 right-0 h-[350px] w-[350px] rounded-full bg-indigo-500/[0.06] blur-[120px]" />
-
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
-      </div>
-
-      <div className="container relative mx-auto max-w-7xl px-5 sm:px-8">
-
-        {/* HEADER */}
-        <div className="mx-auto mb-14 max-w-2xl text-center sm:mb-16">
-
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-blue-400/20 bg-blue-400/[0.07] px-4 py-2">
-            <Sparkles size={14} className="text-cyan-400" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200 sm:text-xs">
-              How it works
+      <SectionHead
+        center
+        title={
+          <span id="how-heading">
+            From blank page to{" "}
+            <span className="relative inline-block">
+              <span aria-hidden="true" className="absolute -left-1 -right-1.5 bottom-[0.06em] -z-10 h-[0.32em] -rotate-1 rounded-[3px] bg-marker/90" />
+              sent.
             </span>
-          </div>
+          </span>
+        }
+        intro="Three steps. No design skills, no formatting fights — just your experience, put together well."
+        className="relative z-0 mt-10 [&>h2]:mt-0"
+      />
 
-          <h2 className="mt-6 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-[44px]">
-            Build your resume in
-            <span className="block bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">
-              three simple steps.
-            </span>
-          </h2>
-
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-slate-400 sm:text-base">
-            Everything you need to create a professional resume, showcase your
-            strengths, and get ready for your next opportunity.
-          </p>
-        </div>
-
-        {/* STEPS */}
-        <div className="relative mx-auto max-w-6xl">
-
-          {/* PROGRESS LINE */}
-          <div className="pointer-events-none absolute left-[16.66%] right-[16.66%] top-[29px] hidden md:block">
-            <div className="h-px bg-gradient-to-r from-blue-500/50 via-cyan-400/40 to-indigo-400/50" />
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3 md:gap-6">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-
-              return (
-                <article
-                  key={step.number}
-                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101827] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-blue-400/25 hover:bg-[#131F31] sm:p-7"
-                >
-                  {/* Subtle card highlight */}
-                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.13] to-transparent" />
-
-                  {/* TOP */}
-                  <div className="relative flex items-center justify-between">
-
-                    <div className={`flex h-[58px] w-[58px] items-center justify-center rounded-2xl border ${step.iconBorder} ${step.iconBg} transition-transform duration-300 group-hover:scale-105`}>
-                      <Icon size={25} strokeWidth={1.8} className={step.color} />
-                    </div>
-
-                    <span className="text-[42px] font-extrabold leading-none tracking-tight text-white/[0.07] transition-colors duration-300 group-hover:text-white/[0.12]">
-                      {step.number}
-                    </span>
-                  </div>
-
-                  {/* STEP LABEL */}
-                  <div className="mt-8 flex items-center gap-2">
-                    <span className={`h-1.5 w-1.5 rounded-full bg-current ${step.color}`} />
-                    <span className={`text-[10px] font-bold tracking-[0.15em] ${step.color}`}>
-                      {step.label}
-                    </span>
-                  </div>
-
-                  {/* CONTENT */}
-                  <h3 className="mt-3 text-xl font-bold tracking-tight text-white">
-                    {step.title}
-                  </h3>
-
-                  <p className="mt-3 min-h-[84px] text-sm leading-7 text-slate-400">
-                    {step.description}
-                  </p>
-
-                  {/* BOTTOM */}
-                  <div className="mt-auto pt-7">
-                    <div className="h-px bg-white/[0.07]" />
-
-                    <div className="mt-5 flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-500">
-                        Step {step.number}
-                      </span>
-
-                      <span className={`flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] transition-all duration-300 group-hover:border-blue-400/30 group-hover:bg-blue-500/10 ${step.color}`}>
-                        <ArrowUpRight size={15} />
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Bottom accent */}
-                  <div className={`absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r ${step.line} to-transparent transition-all duration-500 group-hover:w-full`} />
-                </article>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="mx-auto mt-16 max-w-5xl sm:mt-20">
-
-          <div className="relative overflow-hidden rounded-2xl border border-blue-400/[0.15] bg-[#101B2C] px-6 py-9 sm:px-10 sm:py-10">
-
-            {/* Subtle CTA background accents */}
-            <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-blue-500/[0.10] blur-[90px]" />
-            <div className="pointer-events-none absolute -bottom-28 left-1/3 h-52 w-52 rounded-full bg-cyan-500/[0.07] blur-[80px]" />
-
-            <div className="relative flex flex-col items-center justify-between gap-7 text-center md:flex-row md:text-left">
-
-              {/* CTA TEXT */}
-              <div className="max-w-xl">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-400">
-                  <Sparkles size={14} />
-                  YOUR NEXT STEP STARTS HERE
+      <ol className="mt-14 grid gap-5 lg:grid-cols-3">
+        {STEPS.map(({ title, text, visual: Visual }, index) => (
+          <li key={title} className="group relative flex">
+            <article className="flex w-full flex-col overflow-hidden rounded-[26px] border border-line bg-white transition-shadow duration-300 hover:shadow-[0_30px_60px_-36px_rgba(29,99,224,0.55)]">
+              <div className="relative flex h-[210px] items-center justify-center overflow-hidden bg-paper-deep/60 px-6">
+                <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(rgba(14,26,43,0.08)_1px,transparent_1px)] [background-size:16px_16px]" />
+                <div aria-hidden="true" className="relative w-full">
+                  <Visual />
                 </div>
-
-                <h3 className="mt-3 text-xl font-bold tracking-tight text-white sm:text-2xl">
-                  Ready to create your next resume?
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  Turn your experience into a professional resume that helps
-                  you move forward.
-                </p>
               </div>
+              <div className="flex flex-1 gap-4 p-6 sm:p-7">
+                <span className="font-display text-[44px] font-semibold leading-[0.85] tracking-[-0.04em] text-brand">{index + 1}</span>
+                <div>
+                  <h3 className="text-[19px] font-semibold !text-ink">{title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{text}</p>
+                </div>
+              </div>
+            </article>
 
-              {/* CTA BUTTON */}
-              <Link
-                to="/resume-builder"
-                className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/30 transition-all duration-300 hover:-translate-y-0.5 hover:from-blue-500 hover:to-cyan-400 hover:shadow-xl hover:shadow-blue-950/40 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-[#101B2C]"
+            {/* arrow to the next step (desktop) */}
+            {index < STEPS.length - 1 && (
+              <span
+                aria-hidden="true"
+                className="absolute -right-[18px] top-[105px] z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-white ring-4 ring-paper lg:flex"
               >
-                Start Building Your Resume
-                <ArrowRight
-                  size={17}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </Link>
-            </div>
+                <ChevronRight size={16} strokeWidth={2.5} />
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
 
-            {/* TRUST POINTS */}
-            <div className="relative mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 border-t border-white/[0.07] pt-6 md:justify-start">
-              {[
-                "Easy to get started",
-                "AI-powered assistance",
-                "Professional templates",
-              ].map((item) => (
-                <span
-                  key={item}
-                  className="inline-flex items-center gap-2 text-[11px] font-medium text-slate-400"
-                >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-400/10">
-                    <Check size={10} className="text-emerald-400" strokeWidth={3} />
-                  </span>
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
+      <div className="mt-12 flex flex-col items-center gap-5 sm:flex-row sm:justify-center sm:gap-8">
+        <Link
+          to={START_URL}
+          className="group inline-flex items-center gap-2 rounded-lg bg-ink px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1b2a40]"
+        >
+          Start your resume
+          <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+        </Link>
+        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+          {["Free to start", "Saves as you type", "Edit anytime"].map((item) => (
+            <li key={item} className="flex items-center gap-1.5 text-[14px] font-semibold text-ink-soft">
+              <Check size={15} strokeWidth={2.5} className="text-brand" />
+              {item}
+            </li>
+          ))}
+        </ul>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default HowItWorks;

@@ -1,8 +1,27 @@
 
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/bricolage-grotesque";
 @import "./variables.css";
 @import "./layout.css";
+
+/*
+ * Brand tokens (home page redesign). Two colours from the logo — navy ink and blue — on a cool light background, plus one warm marker yellow used sparingly.
+ * Tailwind classes: bg-paper, text-ink, text-ink-soft, border-line, bg-brand, text-brand, font-display …
+ */
+@theme {
+  --color-ink: #0e1a2b;
+  --color-ink-soft: #4a5566;
+  --color-paper: #f3f6fb;
+  --color-paper-deep: #e6ecf5;
+  --color-line: #dfe5ee;
+  --color-brand: #1d63e0;
+  --color-brand-dark: #144bb0;
+  --color-brand-soft: #e7effc;
+  --color-marker: #ffd166;
+
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", sans-serif;
+}
 
 @layer base {
   *,
@@ -67,8 +86,8 @@
   }
 
   ::selection {
-    background: #cffafe;
-    color: #0f172a;
+    background: #cfe0fb;
+    color: #0e1a2b;
   }
 }
 
@@ -201,5 +220,57 @@
   .hero-glow {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* =========================================
+   Home hero (interactive feature showcase)
+========================================= */
+@keyframes rp-card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes rp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rp-letter-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes rp-rail-fill {
+  from { height: 0; }
+  to { height: 100%; }
+}
+@keyframes rp-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes rp-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.rp-card-in { animation: rp-card-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rp-fade-in { animation: rp-fade-in 0.4s ease-out both; }
+.rp-letter-in { animation: rp-letter-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rp-rail-fill { height: 0; animation-name: rp-rail-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+.rp-progress { width: 0; animation-name: rp-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
+.rp-bar { transform-origin: left; animation: rp-bar 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+
+/* gentle down-nudge for the hero's scroll arrow */
+@keyframes rp-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+.rp-nudge { animation: rp-nudge 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-card-in,
+  .rp-fade-in,
+  .rp-letter-in,
+  .rp-bar,
+  .rp-nudge {
+    animation: none !important;
   }
 }

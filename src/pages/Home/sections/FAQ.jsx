@@ -1,146 +1,140 @@
-
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  ChevronDown,
-  HelpCircle,
-  MessageCircle,
-} from "lucide-react";
+import { ArrowRight, MessageCircle, MessagesSquare, Plus } from "lucide-react";
+import Link from "../../../components/common/SmartLink";
+import { SectionHead, SectionOpener } from "../../../components/site/ui";
+import { APP_LINKS, PRODUCT } from "../../../config/site";
 
 const faqs = [
   {
     question: "What is ResumePilot?",
     answer:
-      "ResumePilot is a resume creation platform designed to help you build, customize, and organize professional resumes using modern templates and writing tools.",
+      "ResumePilot is a resume builder with career tools built in. Write your resume and matching cover letter, check them against a job ad, tailor them with AI, analyze your LinkedIn profile, and track your applications — all in one place.",
+  },
+  {
+    question: "Is it free to use?",
+    answer:
+      "Yes. You can create an account and build your resume for free. Premium unlocks every design and the AI career tools. Current prices are shown on the pricing page after you sign in, and you can cancel anytime.",
   },
   {
     question: "Are the resume templates ATS-friendly?",
-    answer:
-      "Our templates are designed with readable layouts and clear structures to support applicant tracking system compatibility. However, no template can guarantee a specific ATS result.",
+    answer: `All ${PRODUCT.resumeTemplates} templates use clean, readable layouts that applicant tracking systems can parse. The ATS checker then scores your resume against a real job ad and shows what to fix. No tool can guarantee a specific ATS result.`,
   },
   {
     question: "Can I download my resume as a PDF?",
     answer:
-      "PDF export is part of the planned resume workflow. Available download options will depend on the final product features and selected plan.",
+      "Yes. Download a print-ready PDF in A4 or US Letter size, or plain text for online application forms. You can also share your resume as a web link.",
   },
   {
-    question: "Can AI help me improve my resume?",
+    question: "Can I import my existing resume?",
     answer:
-      "AI writing assistance can help refine descriptions, improve clarity, and suggest stronger ways to present your experience. Always review suggestions for accuracy.",
+      "Yes. Upload your current resume as a PDF and AI fills in your sections, so you can switch to a new design in minutes instead of typing everything again.",
   },
   {
-    question: "Can I create multiple resumes?",
+    question: "How does AI help me?",
     answer:
-      "The platform is designed to support tailored resume versions for different roles and career opportunities. Availability may depend on your plan.",
+      "AI can improve individual bullet points, tailor your whole resume to one job ad, and import an old resume. You always see the suggestion first and decide what to keep — please check it for accuracy.",
   },
   {
-    question: "Is ResumePilot suitable for beginners?",
+    question: "Can I write cover letters too?",
+    answer: `Yes. Choose from ${PRODUCT.coverLetterTemplates} cover letter designs that match your resume. Your details are filled in from your resume, and you can download the letter as PDF.`,
+  },
+  {
+    question: "Can I search for jobs on ResumePilot?",
     answer:
-      "Yes. The guided resume-building approach is intended to make it easier for students, graduates, career changers, and experienced professionals to get started.",
+      "Job search is coming soon. Today you can already save the jobs you find elsewhere in the job tracker and follow each application from saved to offer.",
   },
 ];
 
-const FAQ = () => {
+const FAQ = ({ index = "10" }) => {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className="section bg-slate-50">
+    <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-24 bg-paper py-20 sm:py-24">
       <div className="container">
+        <SectionOpener index={index} label="Questions" icon={MessagesSquare} />
 
-        <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-
-          {/* Left introduction */}
+        <div className="mt-10 grid items-start gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+          {/* left: heading + contact */}
           <div className="lg:sticky lg:top-28">
-            <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
-              <HelpCircle size={14} />
-              HAVE QUESTIONS?
-            </span>
+            <SectionHead
+              title={
+                <span id="faq-heading">
+                  Good{" "}
+                  <span className="relative inline-block">
+                    <span aria-hidden="true" className="absolute -left-1 -right-1.5 bottom-[0.06em] -z-10 h-[0.32em] -rotate-1 rounded-[3px] bg-marker/90" />
+                    questions.
+                  </span>
+                </span>
+              }
+              intro={`What people usually ask before they build their first resume with ${PRODUCT.name}.`}
+              className="relative z-0 [&>h2]:mt-0"
+            />
 
-            <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Everything you need
-              <span className="text-blue-600"> to know.</span>
-            </h2>
-
-            <p className="mt-4 text-sm leading-7 text-slate-500">
-              Find answers about creating resumes, templates,
-              AI writing assistance, and the ResumePilot platform.
-            </p>
-
-            <div className="mt-8 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div className="mt-9 rounded-2xl bg-white p-6 ring-1 ring-line">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
                 <MessageCircle size={19} />
-              </div>
-
-              <h3 className="mt-4 font-bold text-slate-900">
-                Still have questions?
-              </h3>
-
-              <p className="mt-2 text-xs leading-6 text-slate-500">
-                Our contact page is the place to send your questions
-                or feedback.
-              </p>
-
+              </span>
+              <p className="mt-4 text-[16px] font-semibold text-ink">Still have a question?</p>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-ink-soft">Send it to us on the contact page.</p>
               <Link
-                to="/contact"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:gap-3"
+                to={APP_LINKS.contact}
+                className="group mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand hover:text-brand-dark"
               >
                 Contact us
-                <ArrowRight size={16} />
+                <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
 
-          {/* Right accordion */}
-          <div className="space-y-3">
+          {/* right: accordion */}
+          <div className="border-t border-line">
             {faqs.map((faq, index) => {
               const isOpen = openIndex === index;
+              const id = `faq-${index}`;
 
               return (
-                <article
-                  key={faq.question}
-                  className={`overflow-hidden rounded-xl border bg-white transition duration-200 ${
-                    isOpen
-                      ? "border-blue-200 shadow-md shadow-blue-100/40"
-                      : "border-slate-200 hover:border-blue-200"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenIndex(isOpen ? -1 : index)
-                    }
-                    aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
-                  >
-                    <span className="text-sm font-bold leading-6 text-slate-800">
-                      {faq.question}
-                    </span>
-
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition ${
-                        isOpen
-                          ? "rotate-180 bg-blue-600 text-white"
-                          : "bg-slate-100 text-slate-500"
-                      }`}
+                <div key={faq.question} className="border-b border-line">
+                  <h3 className="!m-0">
+                    <button
+                      type="button"
+                      id={`${id}-button`}
+                      aria-expanded={isOpen}
+                      aria-controls={`${id}-panel`}
+                      onClick={() => setOpenIndex(isOpen ? -1 : index)}
+                      className="group flex w-full items-center gap-5 py-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:py-6"
                     >
-                      <ChevronDown size={17} />
-                    </span>
-                  </button>
+                      <span className="w-7 shrink-0 text-[13px] font-semibold tabular-nums text-ink-soft">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className={`flex-1 text-[16px] font-semibold leading-snug transition-colors sm:text-[17px] ${isOpen ? "text-ink" : "text-ink group-hover:text-brand"}`}>
+                        {faq.question}
+                      </span>
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                          isOpen ? "rotate-45 bg-ink text-white" : "bg-white text-ink ring-1 ring-line group-hover:bg-paper-deep"
+                        }`}
+                      >
+                        <Plus size={16} />
+                      </span>
+                    </button>
+                  </h3>
 
-                  {isOpen && (
-                    <div className="px-5 pb-5">
-                      <div className="h-px bg-slate-100" />
-                      <p className="pt-4 text-xs leading-7 text-slate-500">
-                        {faq.answer}
-                      </p>
+                  {/* grid-rows trick: animates the height open and closed */}
+                  <div
+                    id={`${id}-panel`}
+                    role="region"
+                    aria-labelledby={`${id}-button`}
+                    inert={!isOpen}
+                    className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pb-6 pl-12 pr-12 text-[15px] leading-relaxed text-ink-soft">{faq.answer}</p>
                     </div>
-                  )}
-                </article>
+                  </div>
+                </div>
               );
             })}
           </div>
-
         </div>
       </div>
     </section>

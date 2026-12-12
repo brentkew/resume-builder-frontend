@@ -1,0 +1,46 @@
+"""Copy the app's resume template previews to the website (as small WebP) and write templatesData.js.
+
+Run from C:/xampp/htdocs after adding or changing templates in the app (needs Pillow):
+    python resume-builder-frontend/scripts/sync-templates.py resume-builder-admin resume-builder-frontend
+"""
+import json, os, re, sys
+from PIL import Image
+
+app, site = sys.argv[1], sys.argv[2]
+cfg = open(os.path.join(app, "src/config/resumeTemplatesConfig.js"), encoding="utf-8").read()
+body = cfg[cfg.index("export const ResumeTemplatesConfig"):]
+
+# Top-level entries: "  key: {\n    id: "key"," ... up to the next entry.
+starts = [m for m in re.finditer(r'^  (\w+): \{\n\s+id: "(\w+)"', body, re.M)]
+out_dir = os.path.join(site, "public/resume-templates")
+os.makedirs(out_dir, exist_ok=True)
+rows = []
+for i, m in enumerate(starts):
+    chunk = body[m.start(): starts[i + 1].start() if i + 1 < len(starts) else len(body)]
+    def field(name):
+        f = re.search(r'^    %s: "([^"]*)"' % name, chunk, re.M)
+        return f.group(1) if f else None
+    tags = re.search(r'^    tags: \[([^\]]*)\]', chunk, re.M)
+    preview = field("preview")
+    if not preview:
+        continue
+    src = os.path.join(app, "public", preview.lstrip("/"))
+    name = os.path.splitext(os.path.basename(preview))[0] + ".webp"
+    im = Image.open(src).convert("RGB")
+    im.thumbnail((520, 800), Image.LANCZOS)
+    im.save(os.path.join(out_dir, name), "WEBP", quality=80, method=6)
+    rows.append({
+        "id": m.group(2),
+        "name": field("name"),
+        "category": field("category") or "Professional",
+        "description": field("description") or "",
+        "layout": field("layout") or "",
+        "tags": re.findall(r'"([^"]+)"', tags.group(1)) if tags else [],
+        "preview": "/resume-templates/" + name,
+    })
+
+js = ("// Generated from resume-builder-admin/src/config/resumeTemplatesConfig.js — do not edit by hand.\n"
+      "// Re-run the sync script after adding templates to the app.\n"
+      "export const TEMPLATES = " + json.dumps(rows, indent=2, ensure_ascii=False) + ";\n")
+open(os.path.join(site, "src/pages/Templates/templatesData.js"), "w", encoding="utf-8").write(js)
+print(len(rows), "templates")

@@ -1,311 +1,305 @@
-import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  ArrowLeftRight,
-  Check,
-  Columns2,
-  FileText,
-  LayoutList,
-  Sparkles,
-  Eye,
-} from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Columns2, LayoutGrid, Maximize2, PanelLeft, PanelRight, PanelTop, Rows3 } from "lucide-react";
+import Link from "../../../components/common/SmartLink";
+import { SectionHead, SectionOpener } from "../../../components/site/ui";
+import { START_URL } from "../../../config/site";
+import { Lightbox } from "./ASTCheckerShowCase/shared";
 
-import layoutColumnImg from "../../../assets/images/layout_customization.png";
-import layoutColumnImg2 from "../../../assets/images/layout_customization2.png";
+import oneColumnPanel from "../../../assets/images/layout_customization.png";
+import twoColumnPanel from "../../../assets/images/layout_customization2.png";
 
-const layoutFeatures = [
-  {
-    icon: LayoutList,
-    title: "Single column layout",
-    description:
-      "A clean, traditional structure designed for easy reading and straightforward resume scanning.",
-    color: "pink",
-  },
-  {
-    icon: Columns2,
-    title: "Double column layout",
-    description:
-      "A modern, space-efficient design that organizes your information into two balanced columns.",
-    color: "violet",
-  },
+/*
+ * Layout: the real options from the editor's Layout panel — columns, header position and
+ * column width — as a small working demo with a live mini resume. The matching screenshot of
+ * the real panel opens from "See the real Layout panel".
+ */
+
+const HEADER_OPTIONS = [
+  { id: "top", label: "Top", icon: PanelTop },
+  { id: "left", label: "Left", icon: PanelLeft },
+  { id: "right", label: "Right", icon: PanelRight },
 ];
 
-const LayoutCustomization = () => {
-  return (
-    <section className="relative overflow-hidden bg-slate-50/70 py-16 sm:py-20 lg:py-24">
-      <div className="container">
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+/* ---------- mini resume ---------- */
 
-          {/* Left: Resume Layout Showcase */}
-          <div className="relative lg:order-1">
+const Bars = ({ widths, title }) => (
+  <div className="space-y-[4px]">
+    {title && <div className="h-[4px] rounded-full bg-ink/30" style={{ width: title }} />}
+    {widths.map((w, i) => (
+      <div key={i} className="h-[3px] rounded-full bg-ink/10" style={{ width: w }} />
+    ))}
+  </div>
+);
 
-            {/* Background decoration */}
-            <div className="absolute -left-10 top-10 h-40 w-40 rounded-full bg-pink-200/40 blur-3xl" />
-            <div className="absolute -bottom-10 right-0 h-40 w-40 rounded-full bg-violet-200/40 blur-3xl" />
+const Block = ({ label, children }) => (
+  <div>
+    <p className="text-[clamp(6.5px,0.7vw,8.5px)] font-bold uppercase tracking-[0.12em] text-brand">{label}</p>
+    <div className="mb-2 mt-1 h-px bg-line" />
+    {children}
+  </div>
+);
 
-            <div className="relative rounded-3xl border border-slate-200/80 bg-white/80 p-3 shadow-xl shadow-slate-200/50 backdrop-blur-sm sm:p-5">
+const Chips = ({ items }) => (
+  <div className="flex flex-wrap gap-1">
+    {items.map((item) => (
+      <span key={item} className="rounded bg-brand-soft px-1 py-px text-[clamp(6px,0.6vw,8px)] font-semibold text-brand-dark">
+        {item}
+      </span>
+    ))}
+  </div>
+);
 
-              {/* Showcase Header */}
-              <div className="mb-5 flex items-center justify-between gap-3 px-1">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500 to-violet-500 text-white shadow-md shadow-pink-200/60">
-                    <LayoutList size={19} />
-                  </div>
+const Header = ({ compact }) => (
+  <div className={`bg-ink text-white ${compact ? "rounded-md px-[9%] py-[10%]" : "px-[7%] py-[5.5%]"}`}>
+    <div className={`flex items-center gap-2 ${compact ? "flex-col items-start" : ""}`}>
+      <span className="h-[clamp(18px,2.4vw,30px)] w-[clamp(18px,2.4vw,30px)] shrink-0 rounded-full bg-white/20 ring-2 ring-white/30" />
+      <span>
+        <span className="block font-display text-[clamp(9.5px,1.15vw,14px)] font-semibold leading-tight">Michelle Smith</span>
+        <span className="block text-[clamp(6.5px,0.7vw,8.5px)] text-white/70">Key Account Manager</span>
+      </span>
+    </div>
+  </div>
+);
 
-                  <div>
-                    <h3 className="text-sm font-extrabold text-slate-800">
-                      Resume Preview
-                    </h3>
-                    <p className="mt-0.5 text-[11px] text-slate-400">
-                      Explore your design possibilities
-                    </p>
-                  </div>
-                </div>
+const Summary = () => (
+  <Block label="Summary">
+    <Bars widths={["96%", "90%", "70%"]} />
+  </Block>
+);
 
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1.5 text-[10px] font-bold text-emerald-600">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                  Live Preview
-                </span>
-              </div>
-
-              {/* Resume Preview Cards */}
-              <div className="relative rounded-2xl bg-gradient-to-br from-pink-50 via-white to-violet-50 p-3 sm:p-5">
-
-                {/* Decorative circles */}
-                <div className="absolute left-0 top-10 h-24 w-24 rounded-full bg-pink-100/60 blur-2xl" />
-                <div className="absolute bottom-0 right-0 h-24 w-24 rounded-full bg-violet-100/60 blur-2xl" />
-
-                <div className="relative grid grid-cols-2 items-center gap-3 sm:gap-5">
-
-                  {/* Single Column Card */}
-                  <div className="group relative min-w-0 -rotate-2 transition-all duration-500 hover:z-20 hover:rotate-0 hover:scale-[1.03]">
-
-                    <div className="overflow-hidden rounded-xl border border-pink-200/80 bg-white shadow-lg shadow-pink-100/70">
-
-                      {/* Card Top Label */}
-                      <div className="flex items-center justify-between border-b border-pink-100 bg-white px-2.5 py-2 sm:px-3">
-                        <span className="truncate text-[10px] font-extrabold text-pink-600 sm:text-xs">
-                          Single Column
-                        </span>
-
-                        <span className="shrink-0 rounded-md bg-pink-50 px-1.5 py-1 text-[8px] font-bold text-pink-600 sm:text-[9px]">
-                          01
-                        </span>
-                      </div>
-
-                      {/* Image */}
-                      <div className="relative flex h-[260px] items-center justify-center overflow-hidden bg-gradient-to-b from-pink-50/70 to-white p-2 sm:h-[340px] sm:p-3">
-                        <img
-                          src={layoutColumnImg}
-                          alt="Single column resume layout preview"
-                          className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.04]"
-                          loading="lazy"
-                        />
-
-                        {/* Image overlay label */}
-                        <div className="absolute bottom-2 left-2 right-2 rounded-lg border border-white/80 bg-white/90 px-2 py-2 shadow-sm backdrop-blur-md sm:bottom-3 sm:left-3 sm:right-3 sm:px-3">
-                          <div className="flex items-center gap-1.5">
-                            <LayoutList size={12} className="shrink-0 text-pink-500" />
-                            <span className="truncate text-[9px] font-bold text-slate-700 sm:text-[11px]">
-                              Single Column
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-[8px] text-slate-400 sm:text-[9px]">
-                            Clean & professional
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Double Column Card */}
-                  <div className="group relative z-10 min-w-0 rotate-2 transition-all duration-500 hover:z-20 hover:rotate-0 hover:scale-[1.03]">
-
-                    <div className="overflow-hidden rounded-xl border border-violet-200/80 bg-white shadow-lg shadow-violet-100/70">
-
-                      {/* Card Top Label */}
-                      <div className="flex items-center justify-between border-b border-violet-100 bg-white px-2.5 py-2 sm:px-3">
-                        <span className="truncate text-[10px] font-extrabold text-violet-600 sm:text-xs">
-                          Double Column
-                        </span>
-
-                        <span className="shrink-0 rounded-md bg-violet-50 px-1.5 py-1 text-[8px] font-bold text-violet-600 sm:text-[9px]">
-                          02
-                        </span>
-                      </div>
-
-                      {/* Image */}
-                      <div className="relative flex h-[260px] items-center justify-center overflow-hidden bg-gradient-to-b from-violet-50/70 to-white p-2 sm:h-[340px] sm:p-3">
-                        <img
-                          src={layoutColumnImg2}
-                          alt="Double column resume layout preview"
-                          className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.04]"
-                          loading="lazy"
-                        />
-
-                        {/* Image overlay label */}
-                        <div className="absolute bottom-2 left-2 right-2 rounded-lg border border-white/80 bg-white/90 px-2 py-2 shadow-sm backdrop-blur-md sm:bottom-3 sm:left-3 sm:right-3 sm:px-3">
-                          <div className="flex items-center gap-1.5">
-                            <Columns2 size={12} className="shrink-0 text-violet-500" />
-                            <span className="truncate text-[9px] font-bold text-slate-700 sm:text-[11px]">
-                              Double Column
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-[8px] text-slate-400 sm:text-[9px]">
-                            Modern & organized
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Center Floating Switch Indicator */}
-                  <div className="absolute left-1/2 top-1/2 z-30 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-white bg-slate-900 text-white shadow-lg sm:h-11 sm:w-11">
-                    <ArrowLeftRight size={17} />
-                  </div>
-
-                </div>
-
-                {/* Bottom Preview Caption */}
-                <div className="relative mt-5 flex items-center justify-center gap-2">
-                  <Sparkles size={13} className="text-pink-500" />
-                  <p className="text-center text-[10px] font-semibold text-slate-500 sm:text-xs">
-                    One resume. Two ways to stand out.
-                  </p>
-                </div>
-              </div>
-
-              {/* Showcase Footer */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-1">
-                <div className="flex items-center gap-2 text-[10px] font-medium text-slate-500 sm:text-xs">
-                  <Eye size={14} className="text-violet-500" />
-                  Visualize your resume style
-                </div>
-
-                <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 sm:text-xs">
-                  <Check size={14} />
-                  Flexible layouts
-                </div>
-              </div>
-            </div>
-
-            {/* Floating Feature Card */}
-            <div className="absolute -bottom-5 -left-2 z-30 hidden items-center gap-3 rounded-xl border border-slate-100 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex lg:-left-7">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-600">
-                <Check size={19} />
-              </div>
-
-              <div>
-                <p className="text-xs font-bold text-slate-800">
-                  Your choice, your style
-                </p>
-                <p className="mt-0.5 text-[10px] text-slate-400">
-                  Personalized resume structure
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Content */}
-          <div className="max-w-xl lg:order-2">
-
-            <span className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-600">
-              <Sparkles size={14} />
-              PERSONALIZE YOUR RESUME
-            </span>
-
-            <h2 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[42px]">
-              Your resume.
-              <br />
-              Your preferred
-              <span className="text-pink-600"> layout.</span>
-            </h2>
-
-            <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">
-              Choose how your professional story comes together. Switch
-              between single-column and double-column layouts to create a
-              resume that matches your style and career goals.
-            </p>
-
-            {/* Layout Options */}
-            <div className="mt-8 space-y-4">
-              {layoutFeatures.map((feature) => {
-                const Icon = feature.icon;
-                const isPink = feature.color === "pink";
-
-                return (
-                  <div
-                    key={feature.title}
-                    className={`group flex gap-4 rounded-xl border border-slate-200 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
-                      isPink
-                        ? "hover:border-pink-200"
-                        : "hover:border-violet-200"
-                    }`}
-                  >
-                    <div
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                        isPink
-                          ? "bg-pink-50 text-pink-600"
-                          : "bg-violet-50 text-violet-600"
-                      }`}
-                    >
-                      <Icon size={21} strokeWidth={1.8} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-bold text-slate-900">
-                        {feature.title}
-                      </h3>
-
-                      <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
-                        {feature.description}
-                      </p>
-                    </div>
-
-                    <Check
-                      size={17}
-                      className={`mt-1 shrink-0 ${
-                        isPink ? "text-pink-500" : "text-violet-500"
-                      }`}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Supporting Note */}
-            <div className="mt-5 flex items-start gap-2 text-xs leading-5 text-slate-500">
-              <FileText
-                size={15}
-                className="mt-0.5 shrink-0 text-emerald-500"
-              />
-              <span>
-                Customize your resume structure to suit your content and
-                presentation preferences.
-              </span>
-            </div>
-
-            {/* CTA */}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                to="/resume-builder"
-                className="group inline-flex items-center gap-2 rounded-xl bg-pink-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-pink-200/60 transition-all duration-300 hover:-translate-y-0.5 hover:bg-pink-700 hover:shadow-pink-300/60"
-              >
-                Customize your resume
-                <ArrowRight
-                  size={17}
-                  className="transition-transform group-hover:translate-x-1"
-                />
-              </Link>
-
-              <span className="text-xs font-medium text-slate-400">
-                Make it yours, your way.
-              </span>
-            </div>
-          </div>
-
-        </div>
+const MainContent = ({ withSummary = true }) => (
+  <>
+    {withSummary && <Summary />}
+    <Block label="Experience">
+      <div className="space-y-2">
+        <Bars title="58%" widths={["95%", "88%", "92%", "64%"]} />
+        <Bars title="50%" widths={["93%", "84%", "58%"]} />
       </div>
+    </Block>
+    <Block label="Projects">
+      <Bars title="46%" widths={["90%", "72%"]} />
+    </Block>
+    <Block label="Education">
+      <Bars title="62%" widths={["44%"]} />
+    </Block>
+  </>
+);
+
+const SideContent = () => (
+  <>
+    <Block label="Contact">
+      <Bars widths={["90%", "76%", "84%"]} />
+    </Block>
+    <Block label="Skills">
+      <Chips items={["CRM", "Forecasting", "B2B", "Negotiation"]} />
+    </Block>
+    <Block label="Languages">
+      <Bars widths={["70%", "58%"]} />
+    </Block>
+    <Block label="Certificates">
+      <Bars widths={["88%", "54%", "80%"]} />
+    </Block>
+  </>
+);
+
+const MiniResume = ({ columns, header, width, summary }) => {
+  const two = columns === 2;
+  const sideFirst = two && header === "left"; // header (and sidebar) sit in the left column
+  const mainWidth = width;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="mx-auto aspect-[210/297] w-full max-w-[230px] overflow-hidden rounded-[4px] bg-white shadow-[0_30px_60px_-30px_rgba(14,26,43,0.5)] ring-1 ring-ink/5 sm:max-w-[300px] lg:max-w-[360px]"
+    >
+      {(!two || header === "top") && <Header />}
+      {two && summary === "top" && (
+        <div className="border-b border-line px-[6%] pt-[4%]">
+          <Summary />
+        </div>
+      )}
+
+      {!two ? (
+        <div className="space-y-2.5 p-[6%]">
+          <MainContent />
+          <Block label="Skills">
+            <Chips items={["CRM", "Forecasting", "B2B", "Negotiation", "Salesforce"]} />
+          </Block>
+        </div>
+      ) : (
+        <div
+          className="grid h-full transition-[grid-template-columns] duration-500"
+          style={{
+            gridTemplateColumns: sideFirst ? `${100 - mainWidth}fr ${mainWidth}fr` : `${mainWidth}fr ${100 - mainWidth}fr`,
+          }}
+        >
+          <div className={`space-y-2.5 p-[6%] ${sideFirst ? "order-2" : ""}`}>
+            <MainContent withSummary={summary !== "top"} />
+          </div>
+          <div className={`space-y-2.5 bg-paper p-[7%] ${sideFirst ? "order-1" : ""}`}>
+            {header !== "top" && <Header compact />}
+            <SideContent />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ---------- controls ---------- */
+
+const Segmented = ({ label, options, value, onChange }) => (
+  <div>
+    <p className="text-[13px] font-semibold text-ink">{label}</p>
+    <div role="radiogroup" aria-label={label} className="mt-2.5 grid grid-flow-col auto-cols-fr gap-1 rounded-xl bg-paper p-1">
+      {options.map(({ id, label: optionLabel, icon: Icon }) => {
+        const selected = value === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(id)}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[13px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+              selected ? "bg-white text-ink shadow-[0_2px_8px_-2px_rgba(14,26,43,0.2)]" : "text-ink-soft hover:text-ink"
+            }`}
+          >
+            <Icon size={15} className={selected ? "text-brand" : ""} />
+            {optionLabel}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);
+
+const LayoutCustomization = ({ index = "07" }) => {
+  const [columns, setColumns] = useState(2);
+  const [header, setHeader] = useState("top");
+  const [width, setWidth] = useState(65);
+  const [summary, setSummary] = useState("column");
+  const [zoomed, setZoomed] = useState(false);
+  const two = columns === 2;
+
+  return (
+    <section aria-labelledby="layout-heading" className="bg-white py-20 sm:py-24">
+      <div className="container">
+        <SectionOpener index={index} label="Layout" icon={LayoutGrid} />
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+          <SectionHead
+            title={
+              <span id="layout-heading">
+                One column or two.{" "}
+                <span className="relative inline-block">
+                  <span aria-hidden="true" className="absolute -left-1 -right-1.5 bottom-[0.06em] -z-10 h-[0.32em] -rotate-1 rounded-[3px] bg-marker/90" />
+                  Your call.
+                </span>
+              </span>
+            }
+            intro="Set the columns, where your name sits and how wide each column is. Your content stays put — only the page around it changes."
+            className="relative z-0 [&>h2]:mt-0"
+          />
+          <Link
+            to={START_URL}
+            className="group inline-flex shrink-0 items-center gap-2 self-start rounded-lg bg-ink px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#1b2a40] lg:self-auto"
+          >
+            Customize your resume
+            <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+
+        {/* demo: preview left, controls right (mirrors the rearrange section above) */}
+        <div className="mt-12 grid gap-3 rounded-[28px] border border-line bg-paper/60 p-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-6">
+          <div className="relative flex items-center justify-center overflow-hidden rounded-[22px] bg-paper-deep px-[8%] py-8 lg:py-10">
+            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(rgba(14,26,43,0.09)_1px,transparent_1px)] [background-size:18px_18px]" />
+            <div className="relative w-full">
+              <MiniResume columns={columns} header={header} width={width} summary={summary} />
+              <p className="mt-4 text-center text-[12px] text-ink-soft" aria-live="polite">
+                {two ? `Two columns · header ${header} · ${width}/${100 - width}` : "One column"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col rounded-[22px] bg-white p-5 sm:p-7">
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-ink-soft">Layout panel</p>
+
+            <div className="mt-5 space-y-6">
+              <Segmented
+                label="Columns"
+                value={columns}
+                onChange={setColumns}
+                options={[
+                  { id: 1, label: "One column", icon: Rows3 },
+                  { id: 2, label: "Two columns", icon: Columns2 },
+                ]}
+              />
+
+              <div className={`space-y-6 transition-opacity duration-300 ${two ? "" : "pointer-events-none opacity-40"}`} aria-disabled={!two}>
+                <Segmented label="Header position" value={header} onChange={setHeader} options={HEADER_OPTIONS} />
+
+                <div>
+                  <div className="flex items-baseline justify-between">
+                    <label htmlFor="layout-width" className="text-[13px] font-semibold text-ink">
+                      Column width
+                    </label>
+                    <span className="text-[13px] tabular-nums text-ink-soft">
+                      Main {width}% · Side {100 - width}%
+                    </span>
+                  </div>
+                  <input
+                    id="layout-width"
+                    type="range"
+                    min={55}
+                    max={75}
+                    step={5}
+                    value={width}
+                    disabled={!two}
+                    onChange={(e) => setWidth(Number(e.target.value))}
+                    className="mt-3 w-full cursor-pointer accent-[#1d63e0]"
+                  />
+                </div>
+                <Segmented
+                  label="Summary position"
+                  value={summary}
+                  onChange={setSummary}
+                  options={[
+                    { id: "column", label: "In column", icon: Columns2 },
+                    { id: "top", label: "Below header", icon: PanelTop },
+                  ]}
+                />
+                {!two && <p className="-mt-3 text-[12px] text-ink-soft">These options apply to two columns.</p>}
+              </div>
+            </div>
+
+            <div className="mt-8 border-t border-line pt-5 lg:mt-auto">
+              <button
+                type="button"
+                onClick={() => setZoomed(true)}
+                className="group inline-flex items-center gap-2 text-[14px] font-semibold text-ink hover:text-brand"
+              >
+                <Maximize2 size={15} />
+                See the real Layout panel
+                <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-5 text-[12px] text-ink-soft">
+          In the editor you can also drag sections between the columns.
+        </p>
+      </div>
+
+      {zoomed && (
+        <Lightbox
+          src={two ? twoColumnPanel : oneColumnPanel}
+          alt={`The editor's Layout panel set to ${two ? "two columns" : "one column"}`}
+          caption={two ? "Layout panel — two columns" : "Layout panel — one column"}
+          onClose={() => setZoomed(false)}
+        />
+      )}
     </section>
   );
 };

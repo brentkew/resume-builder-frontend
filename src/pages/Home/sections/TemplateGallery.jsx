@@ -1,5 +1,6 @@
 
-import { Link } from "react-router-dom";
+import Link from "../../../components/common/SmartLink";
+import { APP_LINKS } from "../../../config/site";
 import {
   ArrowRight,
   Check,
@@ -181,7 +182,7 @@ const TemplateGallery = () => {
             </div>
 
             <Link
-              to="/resume-examples"
+              to={APP_LINKS.resumeExamples}
               className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-1"
             >
               Browse Examples

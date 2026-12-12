@@ -1,25 +1,31 @@
 
 import { Link } from "react-router-dom";
 import { FileText, ArrowUpRight, ArrowRight } from "lucide-react";
+import SmartLink from "../common/SmartLink";
+import { APP_LINKS, START_URL } from "../../config/site";
 
 const footerLinks = {
   Product: [
+    { label: "AI Resume Builder", path: "/resume-builder" },
+    { label: "Cover Letters", path: "/cover-letters" },
     { label: "Resume Templates", path: "/templates" },
-    { label: "Resume Builder", path: "/resume-builder" },
     { label: "ATS Resume Checker", path: "/ats-checker" },
-    { label: "Pricing Plans", path: "/pricing" },
+    { label: "Career Tools", path: "/career-tools" },
+    { label: "Pricing", path: "/pricing" },
   ],
 
   Company: [
     { label: "About Us", path: "/about" },
-    { label: "Contact Us", path: "/contact" },
-    { label: "Blog & Resources", path: "/blog" },
+    { label: "Contact Us", path: APP_LINKS.contact },
+    { label: "Sign In", path: APP_LINKS.signIn },
   ],
 
-  Resources: [
-    { label: "Resume Examples", path: "/resume-examples" },
-    { label: "Career Advice", path: "/blog" },
-    { label: "Frequently Asked Questions", path: "/faq" },
+  Legal: [
+    { label: "Terms of Service", path: APP_LINKS.terms },
+    { label: "Privacy Policy", path: APP_LINKS.privacy },
+    { label: "Cookie Policy", path: APP_LINKS.cookies },
+    { label: "Right of Withdrawal", path: APP_LINKS.withdrawal },
+    { label: "Cancel Contracts", path: APP_LINKS.cancel },
   ],
 };
 
@@ -117,7 +123,7 @@ const Footer = () => {
               <ul className="space-y-4">
                 {links.map((link) => (
                   <li key={link.label}>
-                    <Link
+                    <SmartLink
                       to={link.path}
                       className="group inline-flex items-center gap-1 text-sm transition-colors hover:text-blue-400"
                     >
@@ -126,7 +132,7 @@ const Footer = () => {
                         size={13}
                         className="opacity-0 transition group-hover:opacity-100"
                       />
-                    </Link>
+                    </SmartLink>
                   </li>
                 ))}
               </ul>
@@ -144,13 +150,13 @@ const Footer = () => {
               that stands out.
             </p>
 
-            <Link
-              to="/resume-builder"
+            <a
+              href={START_URL}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
               Create Resume
               <ArrowRight size={16} />
-            </Link>
+            </a>
           </div>
         </div>
 

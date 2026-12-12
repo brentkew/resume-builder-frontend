@@ -1,196 +1,226 @@
-import { Link } from "react-router-dom";
-import {
-  ArrowRight, Sparkles, FileText, Search, BarChart3, WandSparkles,
-  ClipboardCheck, TrendingUp,
-} from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowRight, BarChart3, Check, ClipboardPaste, Loader2, Maximize2, ScanSearch, WandSparkles } from "lucide-react";
+import Link from "../../../components/common/SmartLink";
+import { SectionOpener, SectionHead } from "../../../components/site/ui";
+import { APP_LINKS } from "../../../config/site";
+import { Lightbox } from "./ASTCheckerShowCase/shared";
 
-import ATSCheckerStep01 from "./ASTCheckerShowCase/ATSCheckerStep01";
-import ATSCheckerStep02 from "./ASTCheckerShowCase/ATSCheckerStep02";
-import ATSCheckerStep03 from "./ASTCheckerShowCase/ATSCheckerStep03";
-import ATSCheckerStep04 from "./ASTCheckerShowCase/ATSCheckerStep04";
+import addJobScreen from "../../../assets/images/resume-builder-modal-1.png";
+import jobInputScreen from "../../../assets/images/resume-builder-modal-1.2.png";
+import analysingScreen from "../../../assets/images/resume-builder-modal-1.3.png";
+import resultsScreen from "../../../assets/images/resume-builder-analys-result-2.png";
+import jobMatchScreen from "../../../assets/images/resume-builder-job-match-1.png";
+import keywordsScreen from "../../../assets/images/resume-builder-keywords-3.png";
+import improvementsScreen from "../../../assets/images/resume-builder-improvements-4.png";
 
-const steps = [
-  { number: "01", label: "Add job description", icon: FileText },
-  { number: "02", label: "Analyze resume", icon: Search },
-  { number: "03", label: "Review results", icon: BarChart3 },
-  { number: "04", label: "Improve resume", icon: WandSparkles },
+/*
+ * ATS checker: the four steps as one interactive block.
+ * Left: a step list (tabs). Right: a stage with real app screenshots for the selected step —
+ * a main screen and, for most steps, a second screen overlapping it. Click a screen to enlarge.
+ */
+
+const STEPS = [
+  {
+    id: "add",
+    icon: ClipboardPaste,
+    title: "Add the job description",
+    text: "Paste the ad for the job you want. It tells the checker which skills and keywords matter.",
+    points: ["Any job board, any language", "Saved with the resume"],
+    main: { src: addJobScreen, alt: "ATS checker before a job description is added" },
+    extra: { src: jobInputScreen, alt: "Form for the job title and job description" },
+  },
+  {
+    id: "analyse",
+    icon: Loader2,
+    title: "Let it analyse",
+    text: "Your resume is compared with the ad, line by line. It takes seconds.",
+    points: ["ATS compatibility", "Keyword match", "Content quality"],
+    main: { src: analysingScreen, alt: "The checker analysing a resume against the job" },
+  },
+  {
+    id: "review",
+    icon: BarChart3,
+    title: "Review your scores",
+    text: "Three scores and a short summary show where you stand — and what to look at first.",
+    points: ["ATS score, job match, content quality", "Matched and missing keywords counted"],
+    main: { src: resultsScreen, alt: "Analysis results with ATS score, job match and content quality" },
+    // extra: { src: jobMatchScreen, alt: "Job match score in detail" },
+  },
+  {
+    id: "improve",
+    icon: WandSparkles,
+    title: "Fix what's missing",
+    text: "See the missing keywords and get suggestions ranked by priority. Change, then check again.",
+    points: ["Missing keywords listed", "High-priority fixes first"],
+    main: { src: improvementsScreen, alt: "Improvement suggestions sorted by priority" },
+    extra: { src: keywordsScreen, alt: "Keyword analysis with matched and missing keywords" },
+  },
 ];
 
-function WorkflowProgress() {
-  return (
-    <nav aria-label="ATS checker steps" className="mx-auto max-w-3xl">
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-2">
-        {steps.map((step, index) => {
-          const Icon = step.icon;
+/* One screenshot on the stage. Click to enlarge. */
+const Screen = ({ shot, onOpen, className = "", imgClassName = "" }) => (
+  <button
+    type="button"
+    onClick={() => onOpen(shot)}
+    aria-label={`Enlarge: ${shot.alt}`}
+    className={`group/screen absolute cursor-zoom-in overflow-hidden rounded-2xl bg-white text-left ring-1 ring-ink/10 transition-transform duration-300 hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${className}`}
+  >
+    <img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" className={`block w-full ${imgClassName}`} />
+    <span className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-ink/80 text-white opacity-0 transition-opacity group-hover/screen:opacity-100 group-focus-visible/screen:opacity-100">
+      <Maximize2 size={14} />
+    </span>
+  </button>
+);
 
-          return (
-            <li key={step.number} className="relative">
-              <a
-                href={`#ats-step-${step.number}`}
-                className="group flex items-center gap-3 rounded-2xl border border-white bg-white/80 p-2.5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-pink-100 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 sm:flex-col sm:gap-2 sm:border-transparent sm:bg-transparent sm:p-2 sm:text-center sm:shadow-none sm:hover:shadow-none"
-              >
-                <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-pink-100 bg-white text-pink-600 shadow-sm transition-colors duration-300 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-pink-500 group-hover:to-violet-600 group-hover:text-white">
-                  <Icon size={18} />
-                </span>
+const Stage = ({ step, onOpen }) => (
+  <div className="relative aspect-[5/6] overflow-hidden rounded-[22px] bg-paper-deep sm:aspect-[5/4]">
+    {/* hairline grid + brand glow */}
+    <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgba(14,26,43,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(14,26,43,0.05)_1px,transparent_1px)] [background-size:28px_28px]" />
+    <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full border-[48px] border-brand/10" />
 
-                <span className="min-w-0">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-violet-500">
-                    Step {step.number}
-                  </span>
-                  <span className="block text-xs font-bold leading-snug text-slate-700 sm:text-[13px]">
-                    {step.label}
-                  </span>
-                </span>
-              </a>
-
-              {index !== steps.length - 1 && (
-                <div
-                  aria-hidden="true"
-                  className="absolute left-[calc(50%+30px)] top-[30px] hidden h-px w-[calc(100%-52px)] bg-gradient-to-r from-pink-200 to-violet-200 sm:block"
-                />
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
-}
-
-function StageDivider() {
-  return (
-    <div className="my-14 flex items-center gap-4 sm:my-20" aria-hidden="true">
-      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-200 to-slate-200" />
-      <div className="flex h-8 w-8 items-center justify-center rounded-full border border-pink-100 bg-pink-50 text-pink-500">
-        <Sparkles size={13} />
-      </div>
-      <div className="h-px flex-1 bg-gradient-to-l from-transparent via-slate-200 to-slate-200" />
+    <div key={step.id} className="absolute inset-0 rp-fade-in">
+      <Screen
+        shot={step.main}
+        onOpen={onOpen}
+        className={`left-[6%] top-[7%] shadow-[0_30px_60px_-30px_rgba(14,26,43,0.45)] ${step.extra ? "w-[64%]" : "w-[76%] left-[12%]"}`}
+      />
+      {step.extra && (
+        <Screen
+          shot={step.extra}
+          onOpen={onOpen}
+          className="bottom-[6%] right-[5%] w-[46%] shadow-[0_30px_60px_-20px_rgba(14,26,43,0.55)] rp-card-in"
+        />
+      )}
     </div>
-  );
-}
+    {/* fade the tall screens out at the bottom edge */}
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-paper-deep to-transparent" />
+  </div>
+);
 
-function StepSection({ number, children }) {
+const ATSCheckerShowcase = ({ index = "03" }) => {
+  const [active, setActive] = useState(0);
+  const [zoomed, setZoomed] = useState(null);
+  const tabRefs = useRef([]);
+  const step = STEPS[active];
+
+  const onKeyDown = (event) => {
+    const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    if (!(event.key in keys)) return;
+    event.preventDefault();
+    const next = (active + keys[event.key] + STEPS.length) % STEPS.length;
+    setActive(next);
+    tabRefs.current[next]?.focus();
+  };
+
   return (
-    <section id={`ats-step-${number}`} className="scroll-mt-28">
-      {children}
-    </section>
-  );
-}
+    <section id="ats-checker" aria-labelledby="ats-heading" className="scroll-mt-24 bg-paper py-20 sm:py-24">
+      <div className="container">
+        <SectionOpener index={index} label="ATS checker" icon={ScanSearch} />
 
-export default function ATSCheckerShowcase() {
-  return (
-    <section className="relative overflow-x-clip bg-slate-50/70 py-16 sm:py-20 lg:py-24">
-      {/* Background decoration */}
-      <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-pink-100/50 blur-3xl" />
-      <div className="pointer-events-none absolute -right-32 bottom-20 h-72 w-72 rounded-full bg-violet-100/50 blur-3xl" />
-
-      <div className="container relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
-        {/* FEATURE HEADER */}
-        <div className="mx-auto mb-12 max-w-2xl text-center lg:mb-14">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-violet-600 shadow-sm shadow-violet-100/50">
-            <Sparkles size={13} />
-            ResumePilot ATS Checker
-          </span>
-
-          <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-[42px]">
-            Know your resume&apos;s strength.
-            <span className="block bg-gradient-to-r from-pink-600 via-rose-500 to-violet-600 bg-clip-text text-transparent">
-              Improve it with confidence.
-            </span>
-          </h2>
-
-          <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
-            From job description analysis to personalized improvement
-            suggestions, get everything you need to make your resume more
-            relevant to your target role.
-          </p>
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+          <SectionHead
+            title={
+              <span id="ats-heading">
+                Know your score{" "}
+                <span className="relative inline-block">
+                  <span aria-hidden="true" className="absolute -left-1 -right-1.5 bottom-[0.06em] -z-10 h-[0.32em] -rotate-1 rounded-[3px] bg-marker/90" />
+                  before
+                </span>{" "}
+                a recruiter does.
+              </span>
+            }
+            intro="Most companies filter resumes with software first. Check yours against the real job ad, see what's missing, and fix it — in four steps."
+            className="relative z-0 [&>h2]:mt-0"
+          />
+          <Link
+            to={APP_LINKS.signUp}
+            className="group inline-flex shrink-0 items-center gap-2 self-start rounded-lg bg-ink px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#1b2a40] lg:self-auto"
+          >
+            Check my resume
+            <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
 
-        {/* UNIFIED PRODUCT EXPERIENCE */}
-        <div className="overflow-clip rounded-2xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/50 sm:rounded-3xl">
-          {/* WORKFLOW HEADER */}
-          <div className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-br from-pink-50/80 via-white to-violet-50/80 px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
-            <div className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-violet-200/30 blur-3xl" />
+        <div className="mt-12 grid gap-3 rounded-[28px] border border-line bg-white p-3 shadow-[0_30px_70px_-50px_rgba(14,26,43,0.45)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.25fr)] lg:gap-6">
+          {/* Steps */}
+          <div className="p-3 sm:p-5 lg:py-7 lg:pl-6">
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-ink-soft">How it works</p>
+            <ol role="tablist" aria-label="ATS checker steps" aria-orientation="vertical" className="relative mt-5">
+              {/* rail */}
+              <span aria-hidden="true" className="absolute bottom-6 left-[17px] top-6 w-px bg-line" />
+              {STEPS.map(({ id, icon: Icon, title, text, points }, index) => {
+                const selected = index === active;
+                return (
+                  <li key={id} role="presentation" className="relative">
+                    <button
+                      ref={(el) => (tabRefs.current[index] = el)}
+                      type="button"
+                      role="tab"
+                      id={`ats-tab-${id}`}
+                      aria-selected={selected}
+                      aria-controls="ats-stage"
+                      tabIndex={selected ? 0 : -1}
+                      onClick={() => setActive(index)}
+                      onKeyDown={onKeyDown}
+                      className={`group flex w-full gap-4 rounded-2xl p-2 pr-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                        selected ? "" : "hover:bg-paper"
+                      }`}
+                    >
+                      <span
+                        className={`relative z-10 flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold tabular-nums transition-colors ${
+                          selected ? "bg-brand text-white ring-4 ring-brand-soft" : "border border-line bg-white text-ink-soft group-hover:text-ink"
+                        }`}
+                      >
+                        {selected ? <Icon size={16} /> : index + 1}
+                      </span>
+                      <span className="min-w-0 pt-1.5">
+                        <span className={`block text-[16px] font-semibold ${selected ? "text-ink" : "text-ink-soft group-hover:text-ink"}`}>
+                          {title}
+                        </span>
+                        {selected && (
+                          <span className="block rp-fade-in">
+                            <span className="mt-1.5 block text-[14px] leading-relaxed text-ink-soft">{text}</span>
+                            <span className="mt-3 flex flex-wrap gap-1.5">
+                              {points.map((point) => (
+                                <span key={point} className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-2 py-1 text-[12px] font-semibold text-brand-dark">
+                                  <Check size={12} strokeWidth={3} />
+                                  {point}
+                                </span>
+                              ))}
+                            </span>
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
 
-            <div className="relative mb-7 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-pink-600 shadow-sm">
-                    <ClipboardCheck size={16} />
-                  </span>
-
-                  <p className="text-sm font-extrabold text-slate-900">
-                    Your ATS analysis journey
-                  </p>
-                </div>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  Tap a step to jump to it. Four simple steps to a more targeted resume
-                </p>
-              </div>
-
-              <span className="rounded-full border border-violet-100 bg-white/90 px-3 py-1.5 text-[11px] font-bold text-violet-600 shadow-sm">
-                4-step workflow
-              </span>
-            </div>
-
-            <div className="relative">
-              <WorkflowProgress />
-            </div>
-          </div>
-
-          <div className="px-5 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16">
-            <StepSection number="01"><ATSCheckerStep01 /></StepSection>
-            <StageDivider />
-            <StepSection number="02"><ATSCheckerStep02 /></StepSection>
-            <StageDivider />
-            <StepSection number="03"><ATSCheckerStep03 /></StepSection>
-            <StageDivider />
-            <StepSection number="04"><ATSCheckerStep04 /></StepSection>
-          </div>
-          
-          {/* FINAL CTA */}
-          <div className="relative overflow-hidden border-t border-pink-100 bg-gradient-to-br from-pink-50 via-white to-violet-50 px-5 py-10 text-center sm:px-8 sm:py-12">
-            <div className="pointer-events-none absolute -left-10 -top-20 h-40 w-40 rounded-full bg-pink-200/30 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-20 -right-10 h-40 w-40 rounded-full bg-violet-200/40 blur-3xl" />
-
-            <div className="relative mx-auto max-w-xl">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 text-white shadow-lg shadow-pink-200/60">
-                <TrendingUp size={21} />
-              </div>
-
-              <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-violet-600">
-                Your next opportunity starts here
-              </span>
-
-              <h3 className="mt-2 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">
-                Make your next application stronger.
-              </h3>
-
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                Understand your resume, close the gaps, and apply with more
-                confidence.
-              </p>
-
-              <Link
-                to="/ats-checker"
-                className="group mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-pink-600 to-violet-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-pink-200/60 transition-all duration-300 hover:-translate-y-0.5 hover:from-pink-700 hover:to-violet-700 hover:shadow-xl hover:shadow-pink-200/70"
+            <div className="mt-6 flex items-center gap-3 border-t border-line pt-5 lg:ml-2">
+              <button
+                type="button"
+                onClick={() => setActive((active + 1) % STEPS.length)}
+                className="group inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand hover:text-brand-dark"
               >
-                Try ATS Checker
-                <ArrowRight
-                  size={16}
-                  className="transition-transform group-hover:translate-x-1"
-                />
-              </Link>
+                {active === STEPS.length - 1 ? "Start again" : `Next: ${STEPS[active + 1].title}`}
+                <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+              </button>
             </div>
+          </div>
+
+          {/* Stage */}
+          <div id="ats-stage" role="tabpanel" aria-labelledby={`ats-tab-${step.id}`}>
+            <Stage step={step} onOpen={setZoomed} />
           </div>
         </div>
 
-        <p className="mt-5 text-center text-xs leading-5 text-slate-500">
-          Scores and sample insights are illustrative and may vary depending
-          on your resume and target job description.
-        </p>
+        {/* <p className="mt-5 text-[12px] text-ink-soft">Screens from the ResumePilot app. Scores depend on your resume and the job.</p> */}
       </div>
+
+      {zoomed && <Lightbox src={zoomed.src} alt={zoomed.alt} onClose={() => setZoomed(null)} />}
     </section>
   );
-}
+};
+
+export default ATSCheckerShowcase;

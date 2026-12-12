@@ -7,7 +7,8 @@ import {
   FileText,
   Lightbulb,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "../../../components/common/SmartLink";
+import { START_URL } from "../../../config/site";
 
 const AIResumeBuilder = () => {
   const benefits = [
@@ -54,7 +55,7 @@ const AIResumeBuilder = () => {
           </div>
 
           <Link
-            to="/resume-builder"
+            to={START_URL}
             className="btn btn-primary mt-9"
           >
             Try AI Resume Builder

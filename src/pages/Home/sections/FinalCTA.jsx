@@ -1,85 +1,100 @@
+import { ArrowRight, BadgeCheck, FileDown, LayoutTemplate } from "lucide-react";
+import Link from "../../../components/common/SmartLink";
+import { PRODUCT, START_URL } from "../../../config/site";
+import { LOOKS } from "../../../config/templateCounts";
+import { HERO_TEMPLATES } from "./hero/heroData";
 
-import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Sparkles,
-  WandSparkles,
-} from "lucide-react";
+/*
+ * Closing call to action: a brand-blue panel with white around it (like the career-tools panel),
+ * the main button, and real templates fanned out on the right.
+ */
 
-const FinalCTA = () => {
-  return (
-    <section className="relative overflow-hidden bg-[#090D16] py-20 sm:py-24">
+const FACTS = [
+  { icon: BadgeCheck, label: "Free to start" },
+  { icon: LayoutTemplate, label: LOOKS.resume ? `${LOOKS.resume} templates` : `${PRODUCT.resumeTemplates} designs, any colour` },
+  { icon: FileDown, label: "PDF download" },
+];
 
-      {/* Background effects */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-600/20 blur-[100px]" />
-        <div className="absolute -bottom-40 -right-20 h-96 w-96 rounded-full bg-cyan-500/15 blur-[100px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(37,99,235,0.10),transparent_65%)]" />
-      </div>
+/* position of each fanned template: left %, rotation, depth */
+const FAN = [
+  { left: "0%", rotate: -10, top: "18%", z: 1 },
+  { left: "22%", rotate: -3, top: "8%", z: 2 },
+  { left: "44%", rotate: 5, top: "12%", z: 3 },
+];
 
-      <div className="container relative z-10">
-        <div className="mx-auto max-w-4xl text-center">
+const FinalCTA = () => (
+  <section aria-labelledby="final-cta-heading" className="bg-white p-3 sm:p-5">
+    <div className="relative overflow-hidden rounded-[32px] bg-brand sm:rounded-[40px]">
+      {/* dot texture + ring */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_right,black,transparent_80%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full border-[64px] border-white/10" />
 
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] text-cyan-300 shadow-lg shadow-blue-900/20">
-            <WandSparkles size={27} />
-          </div>
-
-          <span className="mt-6 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-xs font-bold text-cyan-300">
-            <Sparkles size={14} />
-            YOUR NEXT CAREER MOVE STARTS HERE
-          </span>
-
-          <h2 className="mt-7 text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Your experience deserves
-            <span className="block bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent">
-              a better presentation.
+      <div className="container relative grid items-center gap-12 pt-16 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-10 lg:pt-0">
+        <div className="lg:py-24">
+          <h2
+            id="final-cta-heading"
+            className="font-display text-[40px] font-semibold leading-[1.04] tracking-[-0.03em] !text-white sm:text-[54px] lg:text-[60px]"
+          >
+            Your next application{" "}
+            <span className="relative isolate inline-block">
+              <span aria-hidden="true" className="absolute -left-1.5 -right-2 bottom-[0.06em] -z-10 h-[0.3em] -rotate-1 rounded-[4px] bg-marker" />
+              <span className="relative text-ink">starts here.</span>
             </span>
           </h2>
-
-          <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
-            Build a professional resume, highlight your strengths,
-            and take the next step in your career with confidence.
+          <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-white/80">
+            Pick a design, add your experience and download a resume you're proud to send — with a
+            matching cover letter when you need one.
           </p>
 
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
-              to="/resume-builder"
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/30 transition hover:-translate-y-1 hover:shadow-xl sm:w-auto"
+              to={START_URL}
+              className="group inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-[16px] font-semibold text-ink shadow-[0_16px_30px_-14px_rgba(6,24,70,0.6)] transition-colors hover:bg-paper"
             >
-              Build My Resume
-              <ArrowRight size={18} />
+              Create your resume
+              <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
-
             <Link
               to="/templates"
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-7 py-3.5 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/10 sm:w-auto"
+              className="group inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3.5 text-[16px] font-semibold text-white ring-1 ring-inset ring-white/35 transition-colors hover:bg-white/10"
             >
-              Explore Templates
+              See all templates
             </Link>
           </div>
 
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs text-slate-400">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={15} className="text-cyan-400" />
-              Professional designs
-            </span>
+          <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3">
+            {FACTS.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-2 text-[14px] font-semibold text-white">
+                <Icon size={17} className="text-marker" />
+                {label}
+              </li>
+            ))}
+          </ul>
+        </div>
 
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={15} className="text-cyan-400" />
-              Easy customization
-            </span>
-
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={15} className="text-cyan-400" />
-              Career-focused tools
-            </span>
-          </div>
-
+        {/* fanned real templates, cut off by the panel's bottom edge */}
+        <div aria-hidden="true" className="group relative mx-auto h-[300px] w-full max-w-[520px] sm:h-[380px] lg:h-full lg:min-h-[460px]">
+          {HERO_TEMPLATES.slice(0, 3).map((template, i) => (
+            <img
+              key={template.id}
+              src={template.image}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute w-[56%] rounded-[4px] bg-white shadow-[0_30px_60px_-20px_rgba(6,24,70,0.6)] transition-transform duration-500 ease-out group-hover:-translate-y-3"
+              style={{
+                left: FAN[i].left,
+                top: FAN[i].top,
+                zIndex: FAN[i].z,
+                rotate: `${FAN[i].rotate}deg`,
+                transitionDelay: `${i * 60}ms`,
+              }}
+            />
+          ))}
         </div>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default FinalCTA;

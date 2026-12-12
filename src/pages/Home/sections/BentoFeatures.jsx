@@ -1,481 +1,412 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
 import {
+  ArrowDown,
   ArrowRight,
-  CheckCircle2,
+  Check,
+  CloudCheck,
+  Copy,
   Download,
   FileText,
-  LayoutTemplate,
-  Sparkles,
-  Target,
-  WandSparkles,
+  Gauge,
+  GripVertical,
+  History,
+  Link2,
+  PenLine,
+  Undo2,
 } from "lucide-react";
+import Link from "../../../components/common/SmartLink";
+import { SectionHead, SectionOpener } from "../../../components/site/ui";
+import { PRODUCT, START_URL } from "../../../config/site";
+import { LOOKS } from "../../../config/templateCounts";
+import { TEMPLATES } from "../../Templates/templatesData";
+import strengthScreen from "../../../assets/images/resume-strength-speed.png";
 
-/* ------------------------------------------------------------------ */
-/* Data                                                                */
-/* ------------------------------------------------------------------ */
-const templates = [
-  { name: "Modern", accent: "bg-blue-500", soft: "bg-blue-100" },
-  { name: "Professional", accent: "bg-violet-500", soft: "bg-violet-100" },
-  { name: "Minimal", accent: "bg-slate-700", soft: "bg-slate-200" },
+/*
+ * "The builder" — what the editor does, in a bento grid. Complements the hero (which covers
+ * design / AI / ATS / letters / tracking): here it's customising, templates, import, grammar,
+ * download & share. Template images are real; the rest is example content.
+ */
+
+const byId = (id) => TEMPLATES.find((template) => template.id === id);
+
+const LAYOUTS = [
+  { id: "one", label: "One", name: "one-column", template: byId("minimalistPro") },
+  { id: "two", label: "Two", name: "two-column", template: byId("sageSplit") },
+].filter((layout) => layout.template);
+
+const FAN = ["berlinTimeline", "mintExecutive", "executiveSplit"].map(byId).filter(Boolean);
+
+const SWATCHES = ["#1d63e0", "#21a594", "#0e1a2b", "#b45309", "#be185d"];
+
+const ALSO = [
+  { icon: CloudCheck, label: "Auto-save", text: "Every change is saved as you type." },
+  { icon: Undo2, label: "Undo & redo", text: "Step back and forward through edits." },
+  { icon: History, label: "Version history", text: "Go back to an earlier version." },
+  { icon: GripVertical, label: "Drag & drop sections", text: "Reorder sections in seconds." },
+  { icon: FileText, label: "A4 & US Letter", text: "The right page size for your country." },
 ];
 
-const metrics = [
-  { label: "Content quality", score: 80 },
-  { label: "Job match", score: 91 },
-  { label: "Keywords", score: 75 },
-  { label: "Skills", score: 85 },
-];
-
-const resumeSections = [
-  { title: "Experience", detail: "3 roles" },
-  { title: "Education", detail: "B.Sc. Design" },
-  { title: "Skills", detail: "12 skills" },
-];
-
-/* One colour theme per card, all from the same tonal scale */
-const THEMES = {
-  pink: {
-    card: "from-white via-white to-pink-50/70 hover:border-pink-200 hover:shadow-pink-100/70 focus-within:ring-pink-300",
-    icon: "bg-gradient-to-br from-pink-500 to-rose-500 text-white shadow-pink-200",
-    badge: "border-pink-100 bg-pink-50 text-pink-700",
-    link: "text-pink-600 group-hover:text-pink-700",
-  },
-  violet: {
-    card: "from-white via-white to-violet-50/80 hover:border-violet-200 hover:shadow-violet-100/70 focus-within:ring-violet-300",
-    icon: "bg-gradient-to-br from-violet-500 to-indigo-500 text-white shadow-violet-200",
-    badge: "border-violet-100 bg-violet-50 text-violet-700",
-    link: "text-violet-600 group-hover:text-violet-700",
-  },
-  blue: {
-    card: "from-white via-white to-blue-50/80 hover:border-blue-200 hover:shadow-blue-100/70 focus-within:ring-blue-300",
-    icon: "bg-gradient-to-br from-blue-500 to-cyan-500 text-white shadow-blue-200",
-    badge: "border-blue-100 bg-blue-50 text-blue-700",
-    link: "text-blue-600 group-hover:text-blue-700",
-  },
-  amber: {
-    card: "from-white via-white to-amber-50/80 hover:border-amber-200 hover:shadow-amber-100/70 focus-within:ring-amber-300",
-    icon: "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-amber-200",
-    badge: "border-amber-100 bg-amber-50 text-amber-700",
-    link: "text-amber-700 group-hover:text-amber-800",
-  },
-  emerald: {
-    card: "from-white via-white to-emerald-50/80 hover:border-emerald-200 hover:shadow-emerald-100/70 focus-within:ring-emerald-300",
-    icon: "bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-emerald-200",
-    badge: "border-emerald-100 bg-emerald-50 text-emerald-700",
-    link: "text-emerald-600 group-hover:text-emerald-700",
-  },
-};
-
 /* ------------------------------------------------------------------ */
-/* Reusable card shell                                                 */
-/* - The whole card is clickable (stretched link), so hover = action   */
-/* - Header / body / CTA are always in the same place on every card    */
-/* ------------------------------------------------------------------ */
-function FeatureCard({
-  theme,
-  icon: Icon,
-  badge,
-  title,
-  description,
-  to,
-  cta,
-  large = false,
-  className = "",
-  children,
-}) {
-  const t = THEMES[theme];
+
+const Card = ({ className = "", dark = false, children }) => (
+  <article
+    className={`group relative flex w-full flex-col overflow-hidden rounded-3xl border p-7 transition-all duration-300 sm:p-8 ${
+      dark
+        ? "border-ink bg-ink text-white"
+        : "border-line bg-white hover:border-brand/30 hover:shadow-[0_24px_50px_-28px_rgba(29,99,224,0.45)]"
+    } ${className}`}
+  >
+    {children}
+  </article>
+);
+
+const CardTitle = ({ kicker, title, text, dark = false }) => (
+  <div>
+    <p className={`text-[12px] font-semibold uppercase tracking-wider ${dark ? "text-white/55" : "text-brand"}`}>{kicker}</p>
+    <h3 className={`mt-2.5 font-display text-[24px] font-semibold leading-tight tracking-[-0.02em] ${dark ? "!text-white" : "!text-ink"}`}>
+      {title}
+    </h3>
+    <p className={`mt-2.5 max-w-md text-[15px] leading-relaxed ${dark ? "text-white/70" : "text-ink-soft"}`}>{text}</p>
+  </div>
+);
+
+/** Panel of the design controls next to the page; the column switch really swaps the template. */
+const DesignCard = () => {
+  const [layoutId, setLayoutId] = useState(LAYOUTS[1]?.id || "one");
+  const layout = LAYOUTS.find((item) => item.id === layoutId) || LAYOUTS[0];
 
   return (
-    <article
-      className={`group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br p-6 ring-offset-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-within:ring-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7 ${t.card} ${className}`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <span
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-lg transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 ${t.icon}`}
-        >
-          <Icon size={22} />
-        </span>
-
-        {badge && (
-          <span
-            className={`rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${t.badge}`}
-          >
-            {badge}
-          </span>
-        )}
-      </div>
-
-      <h3
-        className={`mt-5 font-extrabold tracking-tight text-slate-900 ${
-          large ? "text-2xl sm:text-[28px]" : "text-xl"
-        }`}
-      >
-        {title}
-      </h3>
-
-      <p
-        className={`mt-2 text-[15px] leading-7 text-slate-600 ${
-          large ? "max-w-md" : ""
-        }`}
-      >
-        {description}
-      </p>
-
-      {/* visual preview (decorative) */}
-      <div aria-hidden="true" className="mt-6 flex-1">
-        {children}
-      </div>
-
-      <Link
-        to={to}
-        className={`mt-6 inline-flex items-center gap-2 text-sm font-bold transition-all after:absolute after:inset-0 after:content-[''] focus:outline-none ${t.link}`}
-      >
-        {cta}
-        <ArrowRight
-          size={16}
-          className="transition-transform duration-300 group-hover:translate-x-1"
-        />
-      </Link>
-    </article>
-  );
-}
-
-/* Small white "app panel" used inside the cards */
-function Panel({ className = "", children }) {
-  return (
-    <div
-      className={`rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-/* Circular score indicator that reflects the real value */
-function ScoreRing({ value }) {
-  const r = 26;
-  const c = 2 * Math.PI * r;
-
-  return (
-    <div className="relative h-[72px] w-[72px] shrink-0">
-      <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
-        <circle cx="32" cy="32" r={r} fill="none" strokeWidth="6" className="stroke-violet-100" />
-        <circle
-          cx="32"
-          cy="32"
-          r={r}
-          fill="none"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c - (value / 100) * c}
-          className="stroke-violet-600"
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-base font-extrabold text-violet-700">
-        {value}%
-      </span>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Section                                                             */
-/* ------------------------------------------------------------------ */
-const BentoFeatures = () => {
-  return (
-    <section
-      aria-labelledby="bento-features-heading"
-      className="section relative overflow-hidden bg-white"
-    >
-      {/* soft background accents */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-24 h-80 w-80 rounded-full bg-pink-100/40 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 bottom-10 h-80 w-80 rounded-full bg-blue-100/50 blur-3xl"
+    <Card className="lg:col-span-7">
+      <CardTitle
+        kicker="Customise"
+        title="Make it look like you."
+        text="Fonts, colours, spacing, photo and columns — change anything and watch the page update as you type."
       />
 
-      <div className="container relative">
-        {/* Section heading */}
-        <div className="section-header">
-          <span className="inline-flex items-center gap-2 rounded-full border border-pink-100 bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-pink-600 shadow-sm shadow-pink-100/60">
-            <Sparkles size={14} />
-            Powerful resume tools
-          </span>
-
-          <h2 id="bento-features-heading" className="section-title mt-5">
-            Everything you need to{" "}
-            <span className="bg-gradient-to-r from-pink-600 via-rose-500 to-violet-600 bg-clip-text text-transparent">
-              stand out.
-            </span>
-          </h2>
-
-          <p className="section-description">
-            Build a polished resume, sharpen your content, and check it against
-            real job descriptions — all in one place.
-          </p>
-        </div>
-
-        {/* Bento grid */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-6 lg:grid-cols-12">
-          {/* ---------- AI Resume Builder (large) ---------- */}
-          <FeatureCard
-            theme="pink"
-            icon={Sparkles}
-            badge="AI powered"
-            title="AI Resume Builder"
-            description="Turn your experience into a polished, professional resume. Organize your career story and make every section count."
-            to="/resume-builder"
-            cta="Build your resume"
-            large
-            className="md:col-span-6 lg:col-span-7"
-          >
-            <Panel>
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-300" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-pink-50 px-2.5 py-1 text-[11px] font-bold text-pink-600">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-pink-500 motion-reduce:animate-none" />
-                  Live editor
-                </span>
-              </div>
-
-              <div className="mt-4 flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-violet-500 text-sm font-bold text-white">
-                  SM
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-extrabold text-slate-900">
-                    Sarah Miller
-                  </p>
-                  <div className="mt-1 flex flex-wrap gap-1.5">
-                    <span className="rounded-md bg-pink-50 px-2 py-0.5 text-[11px] font-semibold text-pink-700">
-                      Product Designer
-                    </span>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                      4+ years
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
-                {resumeSections.map((section, i) => (
-                  <div
-                    key={section.title}
-                    className="rounded-xl border border-slate-100 bg-slate-50/80 p-2.5 transition-colors duration-300 group-hover:border-pink-100 group-hover:bg-pink-50/40 sm:p-3"
-                    style={{ transitionDelay: `${i * 60}ms` }}
-                  >
-                    <p className="text-[11px] font-bold text-slate-700 sm:text-xs">
-                      {section.title}
-                    </p>
-                    <p className="mt-0.5 truncate text-[10px] text-slate-400 sm:text-[11px]">
-                      {section.detail}
-                    </p>
-                    <div className="mt-2 h-1.5 w-full rounded-full bg-pink-200" />
-                    <div className="mt-1.5 h-1.5 w-3/4 rounded-full bg-pink-100" />
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px]">
-                <span className="text-slate-500">
-                  Clean structure · Professional layout
-                </span>
-                <span className="flex items-center gap-1 font-semibold text-emerald-600">
-                  <CheckCircle2 size={13} />
-                  Auto-saved
-                </span>
-              </div>
-            </Panel>
-          </FeatureCard>
-
-          {/* ---------- ATS Checker ---------- */}
-          <FeatureCard
-            theme="violet"
-            icon={Target}
-            badge="ATS analysis"
-            title="ATS Resume Checker"
-            description="See how well your resume matches a target job — keywords, skills, and content quality."
-            to="/ats-checker"
-            cta="Analyze your resume"
-            className="md:col-span-6 lg:col-span-5"
-          >
-            <Panel className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Overall ATS score
-                </p>
-                <p className="mt-1 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold tracking-tight text-slate-900">
-                    84
-                  </span>
-                  <span className="text-sm font-semibold text-slate-400">
-                    /100
-                  </span>
-                </p>
-                <p className="mt-1 text-xs font-semibold text-violet-600">
-                  Strong match
-                </p>
-              </div>
-              <ScoreRing value={84} />
-            </Panel>
-
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
-              {metrics.map((metric) => (
-                <div
-                  key={metric.label}
-                  className="rounded-xl border border-slate-200/80 bg-white p-3"
-                >
-                  <div className="flex items-baseline justify-between gap-1">
-                    <p className="truncate text-[11px] font-medium text-slate-500">
-                      {metric.label}
-                    </p>
-                    <p className="text-sm font-bold text-slate-900">
-                      {metric.score}%
-                    </p>
-                  </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-violet-50">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-violet-400 to-violet-600"
-                      style={{ width: `${metric.score}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <p className="mt-3 text-[11px] leading-4 text-slate-400">
-              Illustrative scores — real results depend on your resume and the
-              job description.
-            </p>
-          </FeatureCard>
-
-          {/* ---------- Templates ---------- */}
-          <FeatureCard
-            theme="blue"
-            icon={LayoutTemplate}
-            title="Professional Templates"
-            description="Pick a clean layout that suits your experience, industry, and goals."
-            to="/templates"
-            cta="Explore templates"
-            className="md:col-span-3 lg:col-span-4"
-          >
-            <div className="flex h-full items-end gap-3 rounded-2xl bg-white/60 px-3 pt-4 ring-1 ring-blue-100/70">
-              {templates.map((template, index) => (
-                <div
-                  key={template.name}
-                  className={`flex-1 rounded-t-xl border border-b-0 border-slate-200 bg-white p-2.5 shadow-sm transition-transform duration-300 ${
-                    index === 1
-                      ? "h-36 group-hover:-translate-y-2"
-                      : "h-28 group-hover:-translate-y-1"
+      <div className="mt-7 grid flex-1 gap-4 rounded-2xl bg-paper p-4 sm:grid-cols-[200px_1fr] sm:p-5">
+        {/* controls */}
+        <div className="space-y-4 rounded-xl border border-line bg-white p-4 text-[13px]">
+          <div>
+            <p className="font-semibold text-ink">Columns</p>
+            <div role="group" aria-label="Columns" className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-paper p-1">
+              {LAYOUTS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={item.id === layoutId}
+                  onClick={() => setLayoutId(item.id)}
+                  className={`rounded-md px-2 py-1.5 text-[12px] font-semibold transition-colors ${
+                    item.id === layoutId ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:text-ink"
                   }`}
                 >
-                  <div className={`h-2 w-3/5 rounded ${template.accent}`} />
-                  <div className={`mt-2.5 h-1 w-full rounded ${template.soft}`} />
-                  <div className="mt-1.5 h-1 w-4/5 rounded bg-slate-100" />
-                  <div className="mt-1.5 h-1 w-2/3 rounded bg-slate-100" />
-                  <p className="mt-3 truncate text-[10px] font-semibold text-slate-500">
-                    {template.name}
-                  </p>
-                </div>
+                  {item.label}
+                </button>
               ))}
             </div>
-          </FeatureCard>
+          </div>
+          <div aria-hidden="true">
+            <p className="font-semibold text-ink">Colour</p>
+            <div className="mt-2 flex gap-1.5">
+              {SWATCHES.map((color, index) => (
+                <span
+                  key={color}
+                  className={`h-5 w-5 rounded-full ${index === 0 ? "ring-2 ring-brand ring-offset-2" : ""}`}
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+            </div>
+          </div>
+          <div aria-hidden="true">
+            <p className="font-semibold text-ink">Font</p>
+            <p className="mt-2 flex items-center justify-between rounded-md border border-line px-2.5 py-1.5 text-ink-soft">
+              Mulish <span className="text-[10px]">▼</span>
+            </p>
+          </div>
+          <div aria-hidden="true">
+            <p className="flex justify-between font-semibold text-ink">
+              Spacing <span className="font-normal text-ink-soft">Normal</span>
+            </p>
+            <div className="relative mt-2.5 h-1 rounded-full bg-paper-deep">
+              <span className="absolute inset-y-0 left-0 w-1/2 rounded-full bg-brand" />
+              <span className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand bg-white" />
+            </div>
+          </div>
+        </div>
 
-          {/* ---------- AI Writing ---------- */}
-          <FeatureCard
-            theme="amber"
-            icon={WandSparkles}
-            title="AI Writing Assistance"
-            description="Rewrite vague bullet points into clear, specific achievements."
-            to="/resume-builder"
-            cta="Improve your wording"
-            className="md:col-span-3 lg:col-span-4"
-          >
-            <Panel className="space-y-3">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Before
-                </p>
-                <p className="mt-1.5 rounded-lg bg-slate-50 p-2.5 text-xs leading-5 text-slate-500 line-through decoration-slate-300">
-                  Worked on social media and marketing tasks.
-                </p>
-              </div>
-
-              <div className="flex justify-center">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm">
-                  <Sparkles size={13} />
-                </span>
-              </div>
-
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
-                  After
-                </p>
-                <p className="mt-1.5 rounded-lg border border-amber-100 bg-amber-50/70 p-2.5 text-xs font-medium leading-5 text-slate-700">
-                  Led social media campaigns that grew engagement by{" "}
-                  <span className="font-bold text-amber-700">35%</span>.
-                </p>
-              </div>
-            </Panel>
-          </FeatureCard>
-
-          {/* ---------- Export ---------- */}
-          <FeatureCard
-            theme="emerald"
-            icon={Download}
-            title="Easy Export"
-            description="Download a clean, professional PDF that's ready to send."
-            to="/resume-builder"
-            cta="Create & download"
-            className="md:col-span-6 lg:col-span-4"
-          >
-            <Panel>
-              <div className="flex items-center gap-3">
-                <span className="relative flex h-12 w-10 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white shadow-sm">
-                  <FileText size={18} className="text-slate-400" />
-                  <span className="absolute -bottom-1.5 -right-2 rounded bg-rose-500 px-1 text-[9px] font-bold text-white">
-                    PDF
-                  </span>
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-slate-800">
-                    Sarah-Miller-Resume.pdf
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">
-                    1 page · A4 / Letter
-                  </p>
-                </div>
-              </div>
-
-              {/* progress */}
-              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-emerald-50">
-                <div className="h-full w-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500" />
-              </div>
-
-              <div className="mt-4 flex items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-                  <CheckCircle2 size={14} />
-                  Ready to share
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm shadow-emerald-200 transition-colors group-hover:bg-emerald-700">
-                  <Download size={12} />
-                  Download
-                </span>
-              </div>
-            </Panel>
-          </FeatureCard>
+        {/* page */}
+        <div className="relative h-[300px] overflow-hidden rounded-xl border border-line bg-white sm:h-auto sm:min-h-[300px]">
+          <img
+            key={layout.id}
+            src={layout.template.preview}
+            alt={`${layout.template.name} template, ${layout.name} layout`}
+            loading="lazy"
+            className="rp-fade-in absolute inset-0 h-full w-full object-cover object-top"
+          />
+          <span className="absolute bottom-3 left-3 rounded-md bg-ink/85 px-2 py-1 text-[11px] font-semibold text-white">
+            {layout.template.name}
+          </span>
         </div>
       </div>
-    </section>
+    </Card>
   );
 };
+
+const TemplatesCard = () => (
+  <Card dark className="min-h-[460px] lg:col-span-5">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:18px_18px]" />
+    <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full border-[40px] border-brand/40" />
+
+    <div className="relative">
+      <CardTitle
+        dark
+        kicker="Templates"
+        title={LOOKS.resume ? `${LOOKS.resume} templates. ${PRODUCT.resumeTemplates} designs.` : `${PRODUCT.resumeTemplates} designs. Endless looks.`}
+        text={LOOKS.resume ? "Every design comes in many ready-made colours — or use your own. Switch anytime; your content moves over." : "Make any template your colours, and switch designs anytime. Your content moves over — nothing to retype."}
+      />
+      <Link
+        to="/templates"
+        className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-semibold text-white underline-offset-4 hover:underline"
+      >
+        Browse all templates
+        <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+      </Link>
+    </div>
+
+    {/* fanned real templates */}
+    <div aria-hidden="true" className="relative mt-8 h-[220px] flex-1">
+      {FAN.map((template, index) => {
+        const pose = [
+          "left-[4%] rotate-[-8deg] group-hover:-translate-x-3 group-hover:rotate-[-11deg]",
+          "left-1/2 z-10 -translate-x-1/2 group-hover:-translate-y-3",
+          "right-[4%] rotate-[8deg] group-hover:translate-x-3 group-hover:rotate-[11deg]",
+        ][index];
+        return (
+          <img
+            key={template.id}
+            src={template.preview}
+            alt=""
+            loading="lazy"
+            className={`absolute top-4 w-[44%] rounded-[4px] border border-white/20 bg-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.6)] transition-transform duration-500 ${pose}`}
+          />
+        );
+      })}
+    </div>
+  </Card>
+);
+
+const ImportCard = () => (
+  <Card className="lg:col-span-4">
+    <CardTitle
+      kicker="Import"
+      title="Start from your old resume."
+      text="Upload a PDF and AI sorts it into sections. Then pick a new design."
+    />
+    <div aria-hidden="true" className="mt-7 flex-1 rounded-2xl bg-paper p-4">
+      <div className="flex items-center gap-3 rounded-xl border border-line bg-white p-3">
+        <span className="relative flex h-10 w-8 items-center justify-center rounded-[3px] border border-line bg-white">
+          <FileText size={15} className="text-ink-soft" />
+          <span className="absolute -bottom-1 -right-1.5 rounded bg-[#c2410c] px-1 text-[8px] font-bold text-white">PDF</span>
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[13px] font-semibold text-ink">old-resume-2023.pdf</span>
+          <span className="block text-[12px] text-ink-soft">2 pages</span>
+        </span>
+      </div>
+      <p className="my-2 flex items-center gap-1.5 pl-3 text-[12px] font-semibold text-brand">
+        <ArrowDown size={14} />
+        AI reads it
+      </p>
+      <ul className="space-y-1.5">
+        {[
+          ["Experience", "3 roles"],
+          ["Education", "2 entries"],
+          ["Skills", "12 skills"],
+        ].map(([section, count]) => (
+          <li key={section} className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-[13px] ring-1 ring-line">
+            <span className="flex items-center gap-2 font-semibold text-ink">
+              <Check size={14} strokeWidth={2.5} className="text-brand" />
+              {section}
+            </span>
+            <span className="text-ink-soft">{count}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Card>
+);
+
+const GrammarCard = () => (
+  <Card className="lg:col-span-4">
+    <CardTitle
+      kicker="Proofreading"
+      title="Catch typos before they do."
+      text="Spelling and grammar are checked right on your resume, with one-click fixes."
+    />
+    <div aria-hidden="true" className="mt-7 flex-1 rounded-2xl bg-paper p-4">
+      <div className="rounded-xl border border-line bg-white p-4 text-[14px] leading-relaxed text-ink">
+        Managed a team of five developers and{" "}
+        <span className="underline decoration-[#e11d48] decoration-wavy decoration-[1.5px] underline-offset-4">lead</span> the
+        move to a new{" "}
+        <span className="underline decoration-[#e11d48] decoration-wavy decoration-[1.5px] underline-offset-4">plattform</span>.
+      </div>
+      <div className="relative ml-[38%] mt-2 w-[180px] rounded-xl border border-line bg-white p-3 shadow-[0_14px_30px_-14px_rgba(14,26,43,0.35)]">
+        <span className="absolute -top-1.5 left-6 h-3 w-3 rotate-45 border-l border-t border-line bg-white" />
+        <p className="text-[12px] text-ink-soft">Did you mean</p>
+        <p className="mt-0.5 text-[15px] font-semibold text-ink">led</p>
+        <span className="mt-2 inline-block rounded-md bg-brand px-2.5 py-1 text-[12px] font-semibold text-white">Accept</span>
+      </div>
+    </div>
+  </Card>
+);
+
+const ExportCard = () => (
+  <Card className="lg:col-span-4">
+    <CardTitle
+      kicker="Download & share"
+      title="Send it any way they ask."
+      text="Print-ready PDF, plain text for online forms, or a link to your resume."
+    />
+    <div aria-hidden="true" className="mt-7 flex-1 space-y-2.5 rounded-2xl bg-paper p-4">
+      <div className="flex items-center gap-3 rounded-xl border border-line bg-white p-3">
+        <Download size={16} className="shrink-0 text-ink-soft" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold text-ink">Michelle-Smith-Resume.pdf</span>
+          <span className="block text-[12px] text-ink-soft">1 page · A4</span>
+        </span>
+        <span className="rounded-md bg-brand px-2.5 py-1 text-[12px] font-semibold text-white">PDF</span>
+      </div>
+      <div className="flex items-center gap-3 rounded-xl border border-line bg-white p-3">
+        <FileText size={16} className="shrink-0 text-ink-soft" />
+        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">Plain text for forms</span>
+        <span className="rounded-md border border-line px-2.5 py-1 text-[12px] font-semibold text-ink">TXT</span>
+      </div>
+      <div className="flex items-center gap-3 rounded-xl border border-line bg-white p-3">
+        <Link2 size={16} className="shrink-0 text-ink-soft" />
+        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-soft">…/resume/michelle-smith</span>
+        <span className="flex items-center gap-1 rounded-md border border-line px-2.5 py-1 text-[12px] font-semibold text-ink">
+          <Copy size={12} />
+          Copy
+        </span>
+      </div>
+    </div>
+  </Card>
+);
+
+/* ------------------------------------------------------------------ */
+
+/** Resume strength meter + per-section scores, with the real editor screenshot. */
+const STRENGTH_POINTS = [
+  { icon: Gauge, title: "A strength score", text: "See how complete your resume is — and how much is left to go." },
+  { icon: Check, title: "A score for every section", text: "Each section shows its own percentage, so gaps are easy to spot." },
+  { icon: GripVertical, title: "Fill it in your order", text: "Drag sections up or down to edit them in the order you like. Your resume layout stays the same." },
+];
+
+const StrengthCard = () => (
+  <Card className="!p-0">
+    <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div className="p-7 sm:p-8 lg:py-10 lg:pl-10">
+        <CardTitle
+          kicker="Resume strength"
+          title="Know when your resume is ready."
+          text="A meter in the editor tracks your progress while you write, section by section."
+        />
+        <ul className="mt-7 space-y-4">
+          {STRENGTH_POINTS.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                <Icon size={17} />
+              </span>
+              <span>
+                <span className="block text-[15px] font-semibold text-ink">{title}</span>
+                <span className="mt-0.5 block text-[14px] leading-relaxed text-ink-soft">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="relative h-full min-h-[320px] overflow-hidden bg-paper px-6 pt-8 sm:px-10 lg:min-h-[440px] lg:pt-10">
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(rgba(14,26,43,0.08)_1px,transparent_1px)] [background-size:18px_18px]" />
+        <img
+          src={strengthScreen}
+          alt="The editor's resume strength meter at 71%, with a score for every section"
+          loading="lazy"
+          decoding="async"
+          className="relative mx-auto w-full max-w-[440px] rounded-t-2xl shadow-[0_30px_60px_-30px_rgba(14,26,43,0.45)] ring-1 ring-ink/10 transition-transform duration-500 group-hover:-translate-y-1.5"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-paper to-transparent" />
+      </div>
+    </div>
+  </Card>
+);
+
+const BentoFeatures = ({ index = "01" }) => (
+  <section id="builder" aria-labelledby="builder-heading" className="scroll-mt-16 bg-white pb-24 pt-20 sm:pt-24">
+    <div className="container">
+      <SectionOpener index={index} label="The builder" icon={PenLine} />
+
+      <div className="mt-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SectionHead
+          title={
+            <span id="builder-heading">
+              One editor.{" "}
+              <span className="relative inline-block">
+                <span aria-hidden="true" className="absolute -left-1 -right-1.5 bottom-[0.06em] -z-10 h-[0.32em] -rotate-1 rounded-[3px] bg-marker/90" />
+                Every detail
+              </span>{" "}
+              handled.
+            </span>
+          }
+          intro="Everything you need to go from a blank page to a finished, polished resume — without fighting with formatting."
+          className="relative z-0 [&>h2]:mt-0"
+        />
+        <Link
+          to={START_URL}
+          className="group inline-flex shrink-0 items-center gap-2 self-start rounded-lg bg-ink px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#1b2a40] lg:self-auto"
+        >
+          Open the editor
+          <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+
+      <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
+        <div className="md:col-span-2 lg:col-span-7 lg:flex">
+          <DesignCard />
+        </div>
+        <div className="md:col-span-2 lg:col-span-5 lg:flex">
+          <TemplatesCard />
+        </div>
+        <ImportCard />
+        <GrammarCard />
+        <div className="md:col-span-2 lg:col-span-4 lg:flex">
+          <ExportCard />
+        </div>
+        <div className="md:col-span-2 lg:col-span-12 lg:flex">
+          {/* <StrengthCard /> */}
+        </div>
+      </div>
+
+      {/* smaller things: a row of small tiles */}
+      <div className="mt-5 rounded-3xl border border-line bg-paper p-2 hidden">
+        <p className="px-4 pb-2 pt-3 text-[12px] font-semibold uppercase tracking-wider text-ink-soft">Also built in</p>
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {ALSO.map(({ icon: Icon, label, text }) => (
+            <li
+              key={label}
+              className="group flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-line transition-shadow duration-300 hover:shadow-[0_14px_30px_-20px_rgba(29,99,224,0.55)] lg:flex-col lg:gap-3.5 lg:p-5"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-white">
+                <Icon size={17} strokeWidth={2} />
+              </span>
+              <span>
+                <span className="block text-[15px] font-semibold text-ink">{label}</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-ink-soft">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+);
 
 export default BentoFeatures;
