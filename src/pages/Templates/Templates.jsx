@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "../../components/common/SmartLink";
 import { PRODUCT, START_URL } from "../../config/site";
 import { TEMPLATES } from "./templatesData";
@@ -15,6 +15,8 @@ import {
   BriefcaseBusiness,
   Columns2,
   RectangleVertical,
+  Image,
+  ImageOff,
 } from "lucide-react";
 
 /*
@@ -27,6 +29,126 @@ const LAYOUT_LABELS = {
   "one-column": { label: "One column", icon: RectangleVertical },
   "two-column": { label: "Two columns", icon: Columns2 },
 };
+
+// Filters (all combine: e.g. 2 columns + photo + Timeline). Same options as the app's Templates page.
+const PHOTO_OPTIONS = [
+  { id: "any", label: "All" },
+  { id: "with", label: "Photo", chip: "With photo", icon: Image },
+  { id: "without", label: "None", chip: "No photo", icon: ImageOff },
+];
+
+const COLUMN_OPTIONS = [
+  { id: "any", label: "All" },
+  { id: "one-column", label: "1 col", icon: RectangleVertical },
+  { id: "two-column", label: "2 col", icon: Columns2 },
+];
+
+const STYLE_TAGS = [
+  { id: "timeline", label: "Timeline" },
+  { id: "sidebar", label: "Colored sidebar" },
+  { id: "color-header", label: "Color header" },
+  { id: "ats-friendly", label: "ATS-friendly" },
+  { id: "monogram", label: "Monogram" },
+].filter((tag) => TEMPLATES.some((template) => template.tags?.includes(tag.id)));
+
+const hasTag = (template, tag) => Array.isArray(template.tags) && template.tags.includes(tag);
+
+const DEFAULT_FILTERS = { category: "All", search: "", photo: "any", columns: "any", tags: [] };
+
+/** Small segmented toggle (Photo / Columns). */
+function Toggle({ label, options, value, onChange }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex h-10 items-center rounded-xl bg-slate-100 p-1">
+      <span className="px-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</span>
+      {options.map((option) => {
+        const active = value === option.id;
+        const Icon = option.icon;
+        return (
+          <button
+            key={option.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onChange(option.id)}
+            className={`inline-flex h-full items-center gap-1 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-medium transition ${
+              active ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            {Icon && <Icon size={14} />}
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** "Style" menu: several styles at once (a template must have all of them). */
+function StyleMenu({ selected, onToggle }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (event) => ref.current && !ref.current.contains(event.target) && setOpen(false);
+    const onKey = (event) => event.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className={`inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-[13px] font-medium transition ${
+          selected.length
+            ? "border-blue-200 bg-blue-50 text-blue-700"
+            : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+        }`}
+      >
+        <Sparkles size={15} className={selected.length ? "text-blue-600" : "text-slate-400"} />
+        {selected.length ? `Style · ${selected.length}` : "Style"}
+        <ChevronDown size={14} className="opacity-60" />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full z-30 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
+          {STYLE_TAGS.map((tag) => {
+            const checked = selected.includes(tag.id);
+            const count = TEMPLATES.filter((template) => hasTag(template, tag.id)).length;
+            return (
+              <button
+                key={tag.id}
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={checked}
+                onClick={() => onToggle(tag.id)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+              >
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                    checked ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300"
+                  }`}
+                >
+                  {checked && <Check size={11} strokeWidth={3} />}
+                </span>
+                <span className="flex-1">{tag.label}</span>
+                <span className="text-xs tabular-nums text-slate-400">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function ResumePreview({ template, eager = false }) {
   return (
@@ -41,9 +163,18 @@ function ResumePreview({ template, eager = false }) {
 }
 
 function Templates() {
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [sortBy, setSortBy] = useState("featured");
+
+  const setFilter = (key, value) => setFilters((current) => ({ ...current, [key]: value }));
+  const toggleTag = (tag) =>
+    setFilters((current) => ({
+      ...current,
+      tags: current.tags.includes(tag) ? current.tags.filter((t) => t !== tag) : [...current.tags, tag],
+    }));
+  const clearFilters = () => setFilters(DEFAULT_FILTERS);
+
+  const { category: activeCategory, search: searchQuery } = filters;
   const [selectedTemplate, setSelectedTemplate] = useState(null);
 
   const filteredTemplates = useMemo(() => {
@@ -60,7 +191,13 @@ function Templates() {
         template.category.toLowerCase().includes(query) ||
         template.description.toLowerCase().includes(query);
 
-      return matchesCategory && matchesSearch;
+      const withPhoto = hasTag(template, "photo");
+      const matchesPhoto =
+        filters.photo === "any" || (filters.photo === "with" ? withPhoto : !withPhoto);
+      const matchesColumns = filters.columns === "any" || template.layout === filters.columns;
+      const matchesStyles = filters.tags.every((tag) => hasTag(template, tag));
+
+      return matchesCategory && matchesSearch && matchesPhoto && matchesColumns && matchesStyles;
     });
 
     if (sortBy === "name") {
@@ -70,7 +207,31 @@ function Templates() {
     }
 
     return result;
-  }, [activeCategory, searchQuery, sortBy]);
+  }, [filters, activeCategory, searchQuery, sortBy]);
+
+  // Filters in use, as chips next to the count (category + search show in their own controls).
+  const chips = [
+    filters.photo !== "any" && {
+      key: "photo",
+      group: "Photo",
+      label: PHOTO_OPTIONS.find((o) => o.id === filters.photo)?.chip,
+      onRemove: () => setFilter("photo", "any"),
+    },
+    filters.columns !== "any" && {
+      key: "columns",
+      group: "Columns",
+      label: COLUMN_OPTIONS.find((o) => o.id === filters.columns)?.label,
+      onRemove: () => setFilter("columns", "any"),
+    },
+    ...filters.tags.map((tag) => ({
+      key: `tag-${tag}`,
+      group: "Style",
+      label: STYLE_TAGS.find((t) => t.id === tag)?.label || tag,
+      onRemove: () => toggleTag(tag),
+    })),
+  ].filter(Boolean);
+
+  const hasFilters = chips.length > 0 || activeCategory !== "All" || searchQuery.trim() !== "";
 
   return (
     <div className="min-h-screen bg-white">
@@ -114,37 +275,6 @@ function Templates() {
           </div>
         </div>
       </section>
-
-      {/* Sticky Search Bar - outside the hero */}
-      <div className="sticky top-20 z-40 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-xl border border-slate-200 bg-white p-2 transition focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-50">
-          <Search className="ml-2 shrink-0 text-slate-400" size={19} />
-
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search resume templates..."
-            aria-label="Search resume templates"
-            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-slate-700 outline-none placeholder:text-slate-400"
-          />
-
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-              className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-            >
-              <X size={17} />
-            </button>
-          )}
-
-          <span className="hidden rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white sm:inline-flex">
-            Search
-          </span>
-        </div>
-      </div>
 
       {/* Template Gallery */}
       <section className="px-4 py-16 sm:py-20">
@@ -191,7 +321,7 @@ function Templates() {
               <button
                 key={category}
                 type="button"
-                onClick={() => setActiveCategory(category)}
+                onClick={() => setFilter("category", category)}
                 className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
                   activeCategory === category
                     ? "bg-blue-600 text-white shadow-md shadow-blue-600/15"
@@ -203,8 +333,27 @@ function Templates() {
             ))}
           </div>
 
-          <div className="mb-5 flex items-center justify-between">
-            <p className="text-sm text-slate-500">
+          {/* Filters: search + Photo / Columns / Style — they all combine */}
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <label className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setFilter("search", e.target.value)}
+                placeholder="Search templates"
+                aria-label="Search resume templates"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-50"
+              />
+            </label>
+
+            <Toggle label="Photo" options={PHOTO_OPTIONS} value={filters.photo} onChange={(value) => setFilter("photo", value)} />
+            <Toggle label="Columns" options={COLUMN_OPTIONS} value={filters.columns} onChange={(value) => setFilter("columns", value)} />
+            <StyleMenu selected={filters.tags} onToggle={toggleTag} />
+          </div>
+
+          <div className="mb-5 flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2">
+            <p aria-live="polite" className="text-sm text-slate-500">
               Showing{" "}
               <span className="font-semibold text-slate-900">
                 {filteredTemplates.length}
@@ -212,14 +361,33 @@ function Templates() {
               {filteredTemplates.length === 1 ? "template" : "templates"}
             </p>
 
-            {(activeCategory !== "All" || searchQuery) && (
+            {chips.length > 0 && (
+              <div aria-label="Filters in use" className="flex flex-wrap items-center gap-1.5">
+                {chips.map((chip) => (
+                  <span
+                    key={chip.key}
+                    title={`${chip.group}: ${chip.label}`}
+                    className="inline-flex items-center gap-0.5 rounded-full bg-blue-50 py-0.5 pl-2.5 pr-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-200"
+                  >
+                    {chip.label}
+                    <button
+                      type="button"
+                      onClick={chip.onRemove}
+                      aria-label={`Remove ${chip.group} filter: ${chip.label}`}
+                      className="flex h-5 w-5 items-center justify-center rounded-full text-blue-400 transition hover:bg-blue-200 hover:text-blue-700"
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {hasFilters && (
               <button
                 type="button"
-                onClick={() => {
-                  setActiveCategory("All");
-                  setSearchQuery("");
-                }}
-                className="text-sm font-semibold text-blue-600 hover:text-blue-700"
+                onClick={clearFilters}
+                className="ml-auto text-sm font-semibold text-blue-600 hover:text-blue-700"
               >
                 Clear filters
               </button>
@@ -298,15 +466,12 @@ function Templates() {
               </h3>
 
               <p className="mt-2 text-sm text-slate-500">
-                Try another search term or choose a different category.
+                Try another search term, or remove a filter.
               </p>
 
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setActiveCategory("All");
-                }}
+                onClick={clearFilters}
                 className="mt-5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
               >
                 Reset filters

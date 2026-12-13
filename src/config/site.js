@@ -24,9 +24,11 @@ export const APP_LINKS = {
   linkedinAnalyzer: appUrl("/linkedin-analyzer"),
   savedJobs: appUrl("/saved-jobs"),
   pricing: appUrl("/pricing"),
+  billing: appUrl("/billing"),
   resumeExamples: appUrl("/resume-examples"),
 
-  // Public pages (no account needed)
+  // Public pages (no account needed). Terms, Privacy, Cookies, Withdrawal and Cancel also exist on
+  // this website (/terms …) — these are the app's own copies, for things that happen inside the app.
   contact: appUrl("/contact"),
   terms: appUrl("/terms"),
   privacy: appUrl("/privacy"),

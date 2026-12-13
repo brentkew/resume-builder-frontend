@@ -1,7 +1,8 @@
 
 import { Link } from "react-router-dom";
-import { FileText, ArrowUpRight, ArrowRight } from "lucide-react";
+import { FileText, ArrowUpRight, ArrowRight, Cookie } from "lucide-react";
 import SmartLink from "../common/SmartLink";
+import { useCookieDialog } from "../cookies/CookieControls";
 import { APP_LINKS, START_URL } from "../../config/site";
 
 const footerLinks = {
@@ -21,11 +22,11 @@ const footerLinks = {
   ],
 
   Legal: [
-    { label: "Terms of Service", path: APP_LINKS.terms },
-    { label: "Privacy Policy", path: APP_LINKS.privacy },
-    { label: "Cookie Policy", path: APP_LINKS.cookies },
-    { label: "Right of Withdrawal", path: APP_LINKS.withdrawal },
-    { label: "Cancel Contracts", path: APP_LINKS.cancel },
+    { label: "Terms of Service", path: "/terms" },
+    { label: "Privacy Policy", path: "/privacy" },
+    { label: "Cookie Policy", path: "/cookies" },
+    { label: "Right of Withdrawal", path: "/withdrawal" },
+    { label: "Cancel contracts here", path: "/cancel" },
   ],
 };
 
@@ -71,6 +72,8 @@ const socialLinks = [
 ];
 
 const Footer = () => {
+  const openCookies = useCookieDialog();
+
   return (
     <footer className="bg-[#090D16] text-slate-400">
       <div className="container py-16 lg:py-20">
@@ -166,9 +169,17 @@ const Footer = () => {
             © {new Date().getFullYear()} ResumePilot. All rights reserved.
           </p>
 
-          <p className="text-slate-500">
-            Built for your next career move.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-slate-500">
+            <button
+              type="button"
+              onClick={openCookies}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-blue-400"
+            >
+              <Cookie size={14} />
+              How we use cookies
+            </button>
+            <span>Built for your next career move.</span>
+          </div>
         </div>
       </div>
     </footer>

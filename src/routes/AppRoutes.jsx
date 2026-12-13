@@ -13,6 +13,11 @@ import ATSCheckerPage from "../pages/Product/ATSCheckerPage";
 import CoverLettersPage from "../pages/Product/CoverLettersPage";
 import CareerToolsPage from "../pages/Product/CareerToolsPage";
 import PricingPage from "../pages/Product/PricingPage";
+import TermsPage from "../pages/Legal/TermsPage";
+import PrivacyPage from "../pages/Legal/PrivacyPage";
+import CookiesPage from "../pages/Legal/CookiesPage";
+import WithdrawalPage from "../pages/Legal/WithdrawalPage";
+import CancelPage from "../pages/Legal/CancelPage";
 
 // const About = () => (
 //   <div className="p-20 text-center">About page coming soon.</div>
@@ -58,6 +63,14 @@ const AppRoutes = () => {
         <Route path="/cover-letters" element={<CoverLettersPage />} />
         <Route path="/career-tools" element={<CareerToolsPage />} />
         <Route path="/pricing" element={<PricingPage />} />
+
+        {/* Legal (public). Company details come from the API: see config/legal.js */}
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/cookies" element={<CookiesPage />} />
+        <Route path="/withdrawal" element={<WithdrawalPage />} />
+        <Route path="/cancel" element={<CancelPage />} />
+
         <Route path="*" element={<NotFound />} />
 
       </Route>
