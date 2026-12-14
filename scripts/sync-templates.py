@@ -7,20 +7,22 @@ import json, os, re, sys
 from PIL import Image
 
 app, site = sys.argv[1], sys.argv[2]
-cfg = open(os.path.join(app, "src/config/resumeTemplatesConfig.js"), encoding="utf-8").read()
-body = cfg[cfg.index("export const ResumeTemplatesConfig"):]
+# resumeTemplatesConfig.js lists the templates (in order); each entry is in
+# src/admin/templates/<id>/config.js.
+index = open(os.path.join(app, "src/config/resumeTemplatesConfig.js"), encoding="utf-8").read()
+keys = re.findall(r'^import (\w+) from "\.\./admin/templates/\w+/config";', index, re.M)
 
-# Top-level entries: "  key: {\n    id: "key"," ... up to the next entry.
-starts = [m for m in re.finditer(r'^  (\w+): \{\n\s+id: "(\w+)"', body, re.M)]
 out_dir = os.path.join(site, "public/resume-templates")
 os.makedirs(out_dir, exist_ok=True)
 rows = []
-for i, m in enumerate(starts):
-    chunk = body[m.start(): starts[i + 1].start() if i + 1 < len(starts) else len(body)]
+for key in keys:
+    chunk = open(os.path.join(app, "src/admin/templates", key, "config.js"), encoding="utf-8").read()
+    chunk = chunk.replace("\r\n", "\n")
+    m = re.search(r'^  id: "(\w+)"', chunk, re.M)
     def field(name):
-        f = re.search(r'^    %s: "([^"]*)"' % name, chunk, re.M)
+        f = re.search(r'^  %s: "([^"]*)"' % name, chunk, re.M)
         return f.group(1) if f else None
-    tags = re.search(r'^    tags: \[([^\]]*)\]', chunk, re.M)
+    tags = re.search(r'^  tags: \[([^\]]*)\]', chunk, re.M)
     preview = field("preview")
     if not preview:
         continue
@@ -30,7 +32,7 @@ for i, m in enumerate(starts):
     im.thumbnail((520, 800), Image.LANCZOS)
     im.save(os.path.join(out_dir, name), "WEBP", quality=80, method=6)
     rows.append({
-        "id": m.group(2),
+        "id": m.group(1),
         "name": field("name"),
         "category": field("category") or "Professional",
         "description": field("description") or "",
@@ -39,7 +41,7 @@ for i, m in enumerate(starts):
         "preview": "/resume-templates/" + name,
     })
 
-js = ("// Generated from resume-builder-admin/src/config/resumeTemplatesConfig.js — do not edit by hand.\n"
+js = ("// Generated from resume-builder-admin/src/admin/templates/<id>/config.js — do not edit by hand.\n"
       "// Re-run the sync script after adding templates to the app.\n"
       "export const TEMPLATES = " + json.dumps(rows, indent=2, ensure_ascii=False) + ";\n")
 open(os.path.join(site, "src/pages/Templates/templatesData.js"), "w", encoding="utf-8").write(js)
