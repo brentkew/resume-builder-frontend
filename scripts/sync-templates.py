@@ -8,15 +8,15 @@ from PIL import Image
 
 app, site = sys.argv[1], sys.argv[2]
 # resumeTemplatesConfig.js lists the templates (in order); each entry is in
-# src/admin/templates/<id>/config.js.
+# src/admin/templates/<id>/config.js, or <base id>/variations/<name>.js for a colour variation.
 index = open(os.path.join(app, "src/config/resumeTemplatesConfig.js"), encoding="utf-8").read()
-keys = re.findall(r'^import (\w+) from "\.\./admin/templates/\w+/config";', index, re.M)
+paths = re.findall(r'^import \w+ from "\.\./admin/templates/(\w+/(?:config|variations/\w+))";', index, re.M)
 
 out_dir = os.path.join(site, "public/resume-templates")
 os.makedirs(out_dir, exist_ok=True)
 rows = []
-for key in keys:
-    chunk = open(os.path.join(app, "src/admin/templates", key, "config.js"), encoding="utf-8").read()
+for path in paths:
+    chunk = open(os.path.join(app, "src/admin/templates", path + ".js"), encoding="utf-8").read()
     chunk = chunk.replace("\r\n", "\n")
     m = re.search(r'^  id: "(\w+)"', chunk, re.M)
     def field(name):
@@ -37,7 +37,10 @@ for key in keys:
         "category": field("category") or "Professional",
         "description": field("description") or "",
         "layout": field("layout") or "",
-        "tags": re.findall(r'"([^"]+)"', tags.group(1)) if tags else [],
+        # "photo": the template shows a photo by default (defaultCustomization.photo.showPhoto),
+        # the same rule as the app's "With photo" filter (hasTemplatePhoto in templateUtils.js).
+        "tags": (re.findall(r'"([^"]+)"', tags.group(1)) if tags else [])
+        + (["photo"] if re.search(r'photo: \{[^}]*showPhoto: true', chunk) else []),
         "preview": "/resume-templates/" + name,
     })
 
