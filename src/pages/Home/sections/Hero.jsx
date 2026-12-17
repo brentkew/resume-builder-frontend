@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import HeroBackdrop from "./HeroBackdrop";
 import { ArrowDown, BadgeCheck, FileDown, LayoutTemplate, Mail } from "lucide-react";
 import { Button, TextLink } from "../../../components/site/ui";
 import Link from "../../../components/common/SmartLink";
@@ -18,12 +19,8 @@ import { HERO_FEATURES, HERO_TEMPLATES } from "./hero/heroData";
  */
 
 const FACTS = [
-  LOOKS.resume
-    ? { icon: LayoutTemplate, value: LOOKS.resume, label: "Resume templates", text: `${DESIGNS.resume} designs in many colours` }
-    : { icon: LayoutTemplate, value: DESIGNS.resume, label: "Resume designs", text: "Each one in any colour you like" },
-  LOOKS.coverLetter
-    ? { icon: Mail, value: LOOKS.coverLetter, label: "Cover letter templates", text: "In colours that match your resume" }
-    : { icon: Mail, value: DESIGNS.coverLetter, label: "Cover letter designs", text: "Any colour, matched to your resume" },
+  { icon: LayoutTemplate, value: LOOKS.resume, label: "Resume templates", text: `${DESIGNS.resume} designs in many colours and layouts` },
+  { icon: Mail, value: LOOKS.coverLetter, label: "Cover letter templates", text: "In colours that match your resume" },
   { icon: FileDown, value: "PDF", label: "Print-ready download", text: "A4 or US Letter, plus plain text" },
   { icon: BadgeCheck, value: "Free", label: "To start", text: "Upgrade only when you apply" },
 ];
@@ -54,8 +51,20 @@ const HeroFacts = () => (
   </div>
 );
 
-/** Round arrow that scrolls to the first section below the hero (mirror of the back-to-top button). */
-const ScrollDown = ({ className = "" }) => {
+/**
+ * Arrow at the bottom of the window that scrolls to the first section below the hero (mirror of the
+ * back-to-top button). Always on screen when the page opens; fades out once the visitor scrolls.
+ */
+const ScrollDown = () => {
+  const [atTop, setAtTop] = useState(true);
+
+  useEffect(() => {
+    const update = () => setAtTop(window.scrollY < 160);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
   const scroll = () => {
     const target = document.getElementById("builder");
     if (!target) return;
@@ -67,9 +76,11 @@ const ScrollDown = ({ className = "" }) => {
       onClick={scroll}
       aria-label="Scroll down to see more"
       title="Scroll down"
-      className={`group focus:outline-none ${className}`}
+      className={`group fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 transition-[opacity,visibility] duration-300 focus:outline-none print:hidden ${
+        atTop ? "visible opacity-100" : "invisible opacity-0"
+      }`}
     >
-      <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-white text-brand shadow-[0_10px_24px_-14px_rgba(14,26,43,0.45)] transition-colors duration-300 group-hover:border-brand group-hover:bg-brand group-hover:text-white group-focus-visible:ring-2 group-focus-visible:ring-brand group-focus-visible:ring-offset-2">
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-white shadow-[0_14px_30px_-10px_rgba(29,99,224,0.75)] ring-4 ring-white transition-colors duration-300 group-hover:bg-ink group-focus-visible:ring-2 group-focus-visible:ring-brand group-focus-visible:ring-offset-2">
         <ArrowDown size={19} strokeWidth={2.4} className="rp-nudge" />
       </span>
     </button>
@@ -161,12 +172,7 @@ const Hero = () => {
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setFocused(false)}
       className="relative isolate overflow-hidden bg-paper"
     >
-      {/* soft light from the top and a hairline grid on the right, fading out */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-gradient-to-b from-white to-transparent" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-1/2 bg-[linear-gradient(to_right,rgba(14,26,43,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(14,26,43,0.05)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:linear-gradient(to_left,black,transparent)] lg:block"
-      />
+      <HeroBackdrop />
 
       <div className="container grid gap-10 pb-32 pt-12 sm:pt-16 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-12 lg:pb-32 lg:pt-14 xl:gap-20">
         {/* Left: promise + features */}
@@ -214,10 +220,8 @@ const Hero = () => {
           <TemplatePicker activeId={template.id} onPick={pickTemplate} />
         </div>
       </div>
-
-      {/* scroll-down arrow: centred under the hero content, just above the facts bar */}
-      <ScrollDown className="absolute bottom-[70px] left-1/2 z-10 -translate-x-1/2" />
     </section>
+    <ScrollDown />
     <HeroFacts />
     </>
   );

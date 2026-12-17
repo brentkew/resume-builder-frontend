@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     question: "Are the resume templates ATS-friendly?",
-    answer: `All ${PRODUCT.resumeTemplates} templates use clean, readable layouts that applicant tracking systems can parse. The ATS checker then scores your resume against a real job ad and shows what to fix. No tool can guarantee a specific ATS result.`,
+    answer: `All ${PRODUCT.resumeTemplates} designs use clean, readable layouts that applicant tracking systems can parse. The ATS checker then scores your resume against a real job ad and shows what to fix. No tool can guarantee a specific ATS result.`,
   },
   {
     question: "Can I download my resume as a PDF?",

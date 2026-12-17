@@ -1,49 +1,30 @@
 /*
- * Template numbers shown on the website — change them here only.
+ * Template numbers shown on the website — change them here only
+ * (index.html repeats the resume total in its meta description).
  *
- * DESIGNS = the base designs in the app (keep exact).
- *   resume:      resume-builder-admin/src/config/resumeTemplatesConfig.js
- *   coverLetter: resume-builder-admin/src/coverLetters/coverLetterTemplates.js
- *
- * PRESETS = how many ready-made colour versions of each design are counted as templates.
- *   7 for every design (the low end of the 7–8 plan). Two-column designs also have 24 two-tone
- *   presets in the editor, but those are counted as a colour option, not as extra templates.
- *
- * The totals below are calculated from these and rounded DOWN to the hundred (245 → "200+",
- * 140 → "100+"), so the website
- * never claims more templates than exist. Make sure the colour templates are live on the
- * Templates page before launch (see resume-builder-api/docs/TODO_TASK.md, item 2).
- * Set USE_TEMPLATE_TOTALS to false to go back to "35 designs, any colour".
+ * DESIGNS: resume = the templates on the Templates page (scripts/sync-templates.py prints the
+ *   number: "62 templates"); coverLetter = the cover letter designs.
+ * LOOKS: the big headline number, designs × counted colours, rounded DOWN to the hundred
+ *   (62 × 4 = 248 → "200+"). Kept low on purpose so it sounds realistic: the editor really has
+ *   14 ready-made colours plus 24 two-tone presets. Show the number of designs next to it.
  */
 
-export const USE_TEMPLATE_TOTALS = true;
-
 export const DESIGNS = {
-  resumeOneColumn: 15,
-  resumeTwoColumn: 20,
+  resume: 62,
   coverLetter: 20,
 };
-DESIGNS.resume = DESIGNS.resumeOneColumn + DESIGNS.resumeTwoColumn; // 35
 
-export const PRESETS = {
-  resumeOneColumn: 7,
-  resumeTwoColumn: 7,
-  coverLetter: 7,
-};
+// Colours counted per design.
+const COLOURS_COUNTED = { resume: 4, coverLetter: 7 };
 
-/** Exact number of templates (base designs × colour presets). */
-export const TEMPLATE_TOTALS = {
-  resume: DESIGNS.resumeOneColumn * PRESETS.resumeOneColumn + DESIGNS.resumeTwoColumn * PRESETS.resumeTwoColumn, // 245
-  coverLetter: DESIGNS.coverLetter * PRESETS.coverLetter, // 140
-};
-
-/** Round down to a clean, safe number: 245 → "200+", 140 → "100+" (under 100: to the ten). */
+/** Round down to a clean, safe number: 248 → "200+", 140 → "100+" (under 100: to the ten). */
 const roundDown = (n) => {
   const step = n >= 100 ? 100 : 10;
   return `${Math.floor(n / step) * step}+`;
 };
 
-/** What headlines show, or null to fall back to "<designs> designs, any colour". */
-export const LOOKS = USE_TEMPLATE_TOTALS
-  ? { resume: roundDown(TEMPLATE_TOTALS.resume), coverLetter: roundDown(TEMPLATE_TOTALS.coverLetter) }
-  : { resume: null, coverLetter: null };
+/** The headline totals: "200+" resume templates, "100+" cover letter templates. */
+export const LOOKS = {
+  resume: roundDown(DESIGNS.resume * COLOURS_COUNTED.resume),
+  coverLetter: roundDown(DESIGNS.coverLetter * COLOURS_COUNTED.coverLetter),
+};

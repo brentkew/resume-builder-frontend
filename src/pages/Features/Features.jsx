@@ -7,16 +7,18 @@ import PageHero from "../../components/site/PageHero";
 import { Marker, SectionHead, SectionOpener } from "../../components/site/ui";
 import { FEATURE_PAGES, pageById } from "../../config/pages";
 import { HERO_TEMPLATES } from "../Home/sections/hero/heroData";
-import WorkflowFeatures from "../Home/sections/WorkflowFeatures";
 import HowItWorks from "../Home/sections/HowItWorks";
 import FinalCTA from "../Home/sections/FinalCTA";
-import DesignControls from "./sections/DesignControls";
+import SectionStylesDemo from "./sections/SectionStylesDemo";
+import LayoutOptions from "./sections/LayoutOptions";
+import QualityChecks from "./sections/QualityChecks";
+import AllFeatures from "./sections/AllFeatures";
 import strengthScreen from "../../assets/images/resume-strength-speed.png";
 import resultsScreen from "../../assets/images/resume-builder-analys-result-2.png";
 
 /*
- * Features hub: one short page that points to a full page for each product area.
- * Every card is a link to a real page (no "#section" jumps).
+ * Features hub: links to a full page for each product area, then the section styles (clickable
+ * demo), layouts, checks and the complete feature list (sections/AllFeatures.jsx).
  */
 
 /** Right side of the hero: a numbered index of the product pages. */
@@ -197,13 +199,15 @@ const Features = () => {
         }
         intro="Build your resume, check it against the job, write a matching cover letter and keep track of where you applied — all with one account."
         secondary={{ to: "/templates", label: "See all templates" }}
-        points={["Free to start", "Saves as you type", "PDF download"]}
+        points={["Free to start", "Resume history", "PDF download"]}
         aside={<PageIndex />}
       />
       <ToolsGrid />
-      <WorkflowFeatures index="02" />
-      <DesignControls index="03" />
-      <HowItWorks index="04" />
+      <SectionStylesDemo index="02" />
+      <LayoutOptions index="03" />
+      <QualityChecks index="04" />
+      <AllFeatures index="05" />
+      <HowItWorks index="06" />
       <FinalCTA />
     </>
   );

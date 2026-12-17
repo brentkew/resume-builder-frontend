@@ -5,6 +5,7 @@ import corporateBlue from "../../../../assets/images/hero/corporate-blue.webp";
 import mintExecutive from "../../../../assets/images/hero/mint-executive.webp";
 import executiveSplit from "../../../../assets/images/hero/executive-split.webp";
 import coreProfessional from "../../../../assets/images/hero/core-professional.webp";
+import { LOOKS } from "../../../../config/templateCounts";
 
 /*
  * Hero showcase data. The templates are real (images from the app). Everything else — names,
@@ -75,7 +76,7 @@ export const HERO_FEATURES = [
     id: "design",
     icon: LayoutTemplate,
     title: "Pick a design",
-    text: `${PRODUCT.resumeTemplates} designs in any colour. Switch anytime — your text stays exactly as it is.`,
+    text: `${PRODUCT.resumeTemplates} designs, ${LOOKS.resume} ready-made looks. Switch anytime — your text stays exactly as it is.`,
   },
   {
     id: "write",

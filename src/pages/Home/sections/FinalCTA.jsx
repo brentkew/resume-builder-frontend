@@ -1,8 +1,8 @@
 import { ArrowRight, BadgeCheck, FileDown, LayoutTemplate } from "lucide-react";
 import Link from "../../../components/common/SmartLink";
 import { PRODUCT, START_URL } from "../../../config/site";
-import { LOOKS } from "../../../config/templateCounts";
 import { HERO_TEMPLATES } from "./hero/heroData";
+import { LOOKS } from "../../../config/templateCounts";
 
 /*
  * Closing call to action: a brand-blue panel with white around it (like the career-tools panel),
@@ -11,7 +11,7 @@ import { HERO_TEMPLATES } from "./hero/heroData";
 
 const FACTS = [
   { icon: BadgeCheck, label: "Free to start" },
-  { icon: LayoutTemplate, label: LOOKS.resume ? `${LOOKS.resume} templates` : `${PRODUCT.resumeTemplates} designs, any colour` },
+  { icon: LayoutTemplate, label: `${LOOKS.resume} resume templates` },
   { icon: FileDown, label: "PDF download" },
 ];
 

@@ -45,7 +45,7 @@ export const FEATURE_PAGES = [
     name: "Templates",
     icon: LayoutTemplate,
     title: "Resume templates",
-    text: `${LOOKS.resume ? `${LOOKS.resume} templates` : `${PRODUCT.resumeTemplates} designs`} — ATS-friendly, one or two columns.`,
+    text: `${LOOKS.resume} ATS-friendly templates from ${PRODUCT.resumeTemplates} designs, in one or two columns.`,
   },
   {
     id: "pricing",

@@ -19,9 +19,7 @@ const FREE = [
 ];
 
 const PREMIUM = [
-  LOOKS.resume && LOOKS.coverLetter
-    ? `All ${LOOKS.resume} resume and ${LOOKS.coverLetter} cover letter templates`
-    : `All ${PRODUCT.resumeTemplates} resume and ${PRODUCT.coverLetterTemplates} cover letter designs`,
+  `All ${LOOKS.resume} resume and ${LOOKS.coverLetter} cover letter templates`,
   "Premium fonts, custom colours and profile photo",
   "ATS checker and Tailor to a Job",
   "LinkedIn analyzer and job tracker",

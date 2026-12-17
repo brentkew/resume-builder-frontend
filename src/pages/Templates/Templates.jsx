@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "../../components/common/SmartLink";
 import { PRODUCT, START_URL } from "../../config/site";
+import { LOOKS } from "../../config/templateCounts";
 import { TEMPLATES } from "./templatesData";
 import {
   Search,
@@ -243,7 +244,7 @@ function Templates() {
         <div className="relative mx-auto max-w-5xl text-center">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm">
             <Sparkles size={15} />
-            {PRODUCT.resumeTemplates} professionally designed templates
+            {LOOKS.resume} templates from {PRODUCT.resumeTemplates} professional designs
           </div>
 
           <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">

@@ -17,6 +17,7 @@ import {
 import logo from "../../assets/logo/logo.jpg";
 import SmartLink from "../common/SmartLink";
 import { APP_LINKS, PRODUCT, START_URL } from "../../config/site";
+import { LOOKS } from "../../config/templateCounts";
 
 const navLinks = [
   { name: "Features", path: "/features" },
@@ -32,7 +33,7 @@ const productGroups = [
     items: [
       { name: "Resume builder", description: "Write, design and download your resume.", path: "/resume-builder", icon: Sparkles },
       { name: "Cover letters", description: `${PRODUCT.coverLetterTemplates} designs in any colour, matching your resume.`, path: "/cover-letters", icon: Mail },
-      { name: "Templates", description: `${PRODUCT.resumeTemplates} ATS-friendly designs, in any colour.`, path: "/templates", icon: FileText },
+      { name: "Templates", description: `${LOOKS.resume} ATS-friendly templates from ${PRODUCT.resumeTemplates} designs.`, path: "/templates", icon: FileText },
     ],
   },
   {

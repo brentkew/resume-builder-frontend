@@ -17,8 +17,8 @@ import {
 import Link from "../../../components/common/SmartLink";
 import { SectionHead, SectionOpener } from "../../../components/site/ui";
 import { PRODUCT, START_URL } from "../../../config/site";
-import { LOOKS } from "../../../config/templateCounts";
 import { TEMPLATES } from "../../Templates/templatesData";
+import { LOOKS } from "../../../config/templateCounts";
 import strengthScreen from "../../../assets/images/resume-strength-speed.png";
 
 /*
@@ -30,13 +30,29 @@ import strengthScreen from "../../../assets/images/resume-strength-speed.png";
 const byId = (id) => TEMPLATES.find((template) => template.id === id);
 
 const LAYOUTS = [
-  { id: "one", label: "One", name: "one-column", template: byId("minimalistPro") },
-  { id: "two", label: "Two", name: "two-column", template: byId("sageSplit") },
+  { id: "one", label: "One", name: "one-column", template: byId("midnightMarine") },
+  { id: "two", label: "Two", name: "two-column", template: byId("corporateBlue") },
 ].filter((layout) => layout.template);
 
 const FAN = ["berlinTimeline", "mintExecutive", "executiveSplit"].map(byId).filter(Boolean);
 
-const SWATCHES = ["#1d63e0", "#21a594", "#0e1a2b", "#b45309", "#be185d"];
+// Real renders of both templates in every colour: scripts/render-color-previews.py (same ids and colours).
+const COLORS = [
+  { name: "Blue", hex: "#1d63e0" },
+  { name: "Teal", hex: "#21a594" },
+  { name: "Navy", hex: "#0e1a2b" },
+  { name: "Amber", hex: "#b45309" },
+  { name: "Pink", hex: "#be185d" },
+];
+const colorPreview = (templateId, hex) => `/resume-templates/colors/${templateId}-${hex.slice(1)}.webp`;
+
+/** Load all versions as soon as someone reaches for the controls, so a click changes the page at once. */
+const preloadColors = () =>
+  LAYOUTS.forEach(({ template }) =>
+    COLORS.forEach(({ hex }) => {
+      new Image().src = colorPreview(template.id, hex);
+    })
+  );
 
 const ALSO = [
   { icon: CloudCheck, label: "Auto-save", text: "Every change is saved as you type." },
@@ -70,9 +86,10 @@ const CardTitle = ({ kicker, title, text, dark = false }) => (
   </div>
 );
 
-/** Panel of the design controls next to the page; the column switch really swaps the template. */
+/** Panel of the design controls next to the page; the columns and the colours really change it. */
 const DesignCard = () => {
   const [layoutId, setLayoutId] = useState(LAYOUTS[1]?.id || "one");
+  const [color, setColor] = useState(COLORS[0]);
   const layout = LAYOUTS.find((item) => item.id === layoutId) || LAYOUTS[0];
 
   return (
@@ -85,7 +102,7 @@ const DesignCard = () => {
 
       <div className="mt-7 grid flex-1 gap-4 rounded-2xl bg-paper p-4 sm:grid-cols-[200px_1fr] sm:p-5">
         {/* controls */}
-        <div className="space-y-4 rounded-xl border border-line bg-white p-4 text-[13px]">
+        <div onPointerEnter={preloadColors} onFocus={preloadColors} className="space-y-4 rounded-xl border border-line bg-white p-4 text-[13px]">
           <div>
             <p className="font-semibold text-ink">Columns</p>
             <div role="group" aria-label="Columns" className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-paper p-1">
@@ -104,16 +121,30 @@ const DesignCard = () => {
               ))}
             </div>
           </div>
-          <div aria-hidden="true">
-            <p className="font-semibold text-ink">Colour</p>
-            <div className="mt-2 flex gap-1.5">
-              {SWATCHES.map((color, index) => (
-                <span
-                  key={color}
-                  className={`h-5 w-5 rounded-full ${index === 0 ? "ring-2 ring-brand ring-offset-2" : ""}`}
-                  style={{ backgroundColor: color }}
-                />
-              ))}
+          <div>
+            <p className="flex justify-between font-semibold text-ink">
+              Colour <span className="font-normal text-ink-soft">{color.name}</span>
+            </p>
+            <div role="group" aria-label="Colour" className="mt-2.5 flex gap-2.5">
+              {COLORS.map((item) => {
+                const selected = item.hex === color.hex;
+                return (
+                  <button
+                    key={item.hex}
+                    type="button"
+                    aria-label={item.name}
+                    aria-pressed={selected}
+                    title={item.name}
+                    onClick={() => setColor(item)}
+                    className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full ring-offset-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-ink ${
+                      selected ? "ring-2 ring-brand" : "hover:scale-110"
+                    }`}
+                    style={{ backgroundColor: item.hex }}
+                  >
+                    {selected && <Check size={13} strokeWidth={3} className="text-white" />}
+                  </button>
+                );
+              })}
             </div>
           </div>
           <div aria-hidden="true">
@@ -137,8 +168,8 @@ const DesignCard = () => {
         <div className="relative h-[300px] overflow-hidden rounded-xl border border-line bg-white sm:h-auto sm:min-h-[300px]">
           <img
             key={layout.id}
-            src={layout.template.preview}
-            alt={`${layout.template.name} template, ${layout.name} layout`}
+            src={colorPreview(layout.template.id, color.hex)}
+            alt={`${layout.template.name} template, ${layout.name} layout, ${color.name.toLowerCase()}`}
             loading="lazy"
             className="rp-fade-in absolute inset-0 h-full w-full object-cover object-top"
           />
@@ -160,8 +191,8 @@ const TemplatesCard = () => (
       <CardTitle
         dark
         kicker="Templates"
-        title={LOOKS.resume ? `${LOOKS.resume} templates. ${PRODUCT.resumeTemplates} designs.` : `${PRODUCT.resumeTemplates} designs. Endless looks.`}
-        text={LOOKS.resume ? "Every design comes in many ready-made colours — or use your own. Switch anytime; your content moves over." : "Make any template your colours, and switch designs anytime. Your content moves over — nothing to retype."}
+        title={`${LOOKS.resume} templates. ${PRODUCT.resumeTemplates} designs.`}
+        text="Every design comes in many ready-made colours and layouts — or make your own. Switch anytime; your content moves over."
       />
       <Link
         to="/templates"

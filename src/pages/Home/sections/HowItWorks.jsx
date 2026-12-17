@@ -82,7 +82,7 @@ const SendVisual = () => (
 const STEPS = [
   {
     title: "Pick a template",
-    text: `Start from one of ${PRODUCT.resumeTemplates} designs and make it your colours. Switch later — your text stays as it is.`,
+    text: `Start from one of ${PRODUCT.resumeTemplates} designs, then pick your colours and layout. Switch later — your text stays as it is.`,
     visual: PickVisual,
   },
   {
