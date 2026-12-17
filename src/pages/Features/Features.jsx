@@ -9,6 +9,7 @@ import { FEATURE_PAGES, pageById } from "../../config/pages";
 import { HERO_TEMPLATES } from "../Home/sections/hero/heroData";
 import HowItWorks from "../Home/sections/HowItWorks";
 import FinalCTA from "../Home/sections/FinalCTA";
+import RearrangeSections from "../Home/sections/RearrangeSections";
 import SectionStylesDemo from "./sections/SectionStylesDemo";
 import LayoutOptions from "./sections/LayoutOptions";
 import QualityChecks from "./sections/QualityChecks";
@@ -18,7 +19,7 @@ import resultsScreen from "../../assets/images/resume-builder-analys-result-2.pn
 
 /*
  * Features hub: links to a full page for each product area, then the section styles (clickable
- * demo), layouts, checks and the complete feature list (sections/AllFeatures.jsx).
+ * demo), section order, layouts, checks and the complete feature list (sections/AllFeatures.jsx).
  */
 
 /** Right side of the hero: a numbered index of the product pages. */
@@ -169,7 +170,6 @@ const OLD_ANCHORS = {
   "ai-builder": "/resume-builder",
   "ai-writing": "/resume-builder",
   customization: "/resume-builder",
-  rearrange: "/resume-builder",
   export: "/resume-builder",
   workflow: "/resume-builder",
   "ats-checker": "/ats-checker",
@@ -204,10 +204,11 @@ const Features = () => {
       />
       <ToolsGrid />
       <SectionStylesDemo index="02" />
-      <LayoutOptions index="03" />
-      <QualityChecks index="04" />
-      <AllFeatures index="05" />
-      <HowItWorks index="06" />
+      <RearrangeSections index="03" />
+      <LayoutOptions index="04" />
+      <QualityChecks index="05" />
+      <AllFeatures index="06" />
+      <HowItWorks index="07" />
       <FinalCTA />
     </>
   );

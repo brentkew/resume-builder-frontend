@@ -210,7 +210,7 @@ const LayoutCustomization = ({ index = "07" }) => {
           </Link>
         </div>
 
-        {/* demo: preview left, controls right (mirrors the rearrange section above) */}
+        {/* demo: preview left, controls right */}
         <div className="mt-12 grid gap-3 rounded-[28px] border border-line bg-paper/60 p-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-6">
           <div className="relative flex items-center justify-center overflow-hidden rounded-[22px] bg-paper-deep px-[8%] py-8 lg:py-10">
             <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(rgba(14,26,43,0.09)_1px,transparent_1px)] [background-size:18px_18px]" />

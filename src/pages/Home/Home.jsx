@@ -8,9 +8,10 @@ import HowItWorks from "./sections/HowItWorks";
 import PlansSection from "./sections/PlansSection";
 import FAQ from "./sections/FAQ";
 import FinalCTA from "./sections/FinalCTA";
+import RearrangeSections from "./sections/RearrangeSections";
 import SectionStylesDemo from "../Features/sections/SectionStylesDemo";
 
-// RearrangeSectionsShowcase, LayoutCustomization and WorkflowFeatures are on the Resume builder page.
+// LayoutCustomization and WorkflowFeatures are on the Resume builder page.
 // Not shown right now (kept for later):
 //   TrustSection — its four points now live in the hero's facts row.
 //   Testimonials — the quotes are samples; add real user reviews before showing it again.
@@ -22,13 +23,14 @@ const Home = () => {
       <Hero />
       <BentoFeatures index="01" />
       <SectionStylesDemo index="02" />
-      <CareerToolkit index="03" />
-      <ATSCheckerShowcase index="04" />
-      <CoverLetterShowcase index="05" />
-      <EverydayDetails index="06" />
-      <HowItWorks index="07" />
-      <PlansSection index="08" />
-      <FAQ index="09" />
+      <RearrangeSections index="03" />
+      <CareerToolkit index="04" />
+      <ATSCheckerShowcase index="05" />
+      <CoverLetterShowcase index="06" />
+      <EverydayDetails index="07" />
+      <HowItWorks index="08" />
+      <PlansSection index="09" />
+      <FAQ index="10" />
       <FinalCTA />
     </>
   );

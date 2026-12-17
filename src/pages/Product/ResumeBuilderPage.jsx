@@ -4,7 +4,6 @@ import PageHero from "../../components/site/PageHero";
 import RelatedPages from "../../components/site/RelatedPages";
 import { Marker } from "../../components/site/ui";
 import BentoFeatures from "../Home/sections/BentoFeatures";
-import RearrangeSectionsShowcase from "../Home/sections/RearrangeSectionsShowcase";
 import LayoutCustomization from "../Home/sections/layoutCustomization";
 import WorkflowFeatures from "../Home/sections/WorkflowFeatures";
 import FinalCTA from "../Home/sections/FinalCTA";
@@ -31,10 +30,9 @@ const ResumeBuilderPage = () => {
         aside={<TemplateFan />}
       />
       <BentoFeatures index="01" />
-      <RearrangeSectionsShowcase index="02" />
-      <LayoutCustomization index="03" />
-      <DesignControls index="04" className="bg-paper" />
-      <WorkflowFeatures index="05" />
+      <LayoutCustomization index="02" />
+      <DesignControls index="03" className="bg-paper" />
+      <WorkflowFeatures index="04" />
       <RelatedPages current="resume-builder" />
       <FinalCTA />
     </>
