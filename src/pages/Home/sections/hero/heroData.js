@@ -72,7 +72,7 @@ export const HERO_TEMPLATES = [
   },
 ];
 
-/** The European student CV. Only in the hero: it has no matching cover letter yet, so the cover letter sections don't use it. */
+/** The European student CV. Only in the hero; the other pages start with the first of HERO_TEMPLATES. */
 const EURO_STUDENT = {
   id: "euroStudent",
   name: "Euro Student",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Code2, GraduationCap, Landmark, Languages, PanelLeft, ScanText, Search, Sprout } from "lucide-react";
+import { Check, Code2, GraduationCap, Landmark, Languages, MountainSnow, PanelLeft, ScanText, Search, Sprout } from "lucide-react";
 import { Button, Marker, SectionHead, SectionOpener, TextLink } from "../../../components/site/ui";
 import { START_URL } from "../../../config/site";
 
@@ -10,11 +10,12 @@ import euroItProfessional from "../../../assets/images/europe/euro-it-profession
 import euroItProfessional2 from "../../../assets/images/europe/euro-it-professional-2.webp";
 import germanLebenslauf from "../../../assets/images/europe/german-lebenslauf.webp";
 import germanLebenslauf2 from "../../../assets/images/europe/german-lebenslauf-2.webp";
+import euroNordic from "../../../assets/images/europe/euro-nordic.webp";
 import europassModern from "../../../assets/images/europe/europass-modern.webp";
 
 /*
  * European CV templates, students first: choose who you are and the matching template shows.
- * The images are real templates from the app (category "EuroPass"); the people are examples.
+ * The images are real templates from the app (category "European"); the people are examples.
  * Wording: "European CV", never "official Europass" — Europass is a brand of the European Union.
  */
 
@@ -56,11 +57,20 @@ const CVS = [
     facts: ["Photo and date of birth", "Dates written as 03.2022", "Two pages"],
   },
   {
+    id: "euroNordic",
+    icon: MountainSnow,
+    who: "Nordic countries",
+    text: "Very simple, with lots of white space and no photo.",
+    name: "Euro Nordic",
+    pages: [euroNordic],
+    facts: ["No photo needed", "Clean and easy to scan", "One page"],
+  },
+  {
     id: "europassModern",
     icon: PanelLeft,
     who: "Classic look with a sidebar",
     text: "Round photo, pale blue sidebar and a timeline.",
-    name: "EuroPass Modern",
+    name: "Euro Modern",
     pages: [europassModern],
     facts: ["Photo in the sidebar", "Timeline with dates", "One page"],
   },
@@ -185,7 +195,7 @@ const EuropeanTemplates = ({ index = "02" }) => {
 
         <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
           <Button to={START_URL}>Create your CV</Button>
-          <TextLink to="/templates?category=EuroPass#gallery">See all European templates</TextLink>
+          <TextLink to="/templates?category=European#gallery">See all European templates</TextLink>
         </div>
         <p className="mt-5 text-[12px] text-ink-soft">
           Some of these designs need Premium. They are our own designs and are not linked to the European Union or its Europass service.

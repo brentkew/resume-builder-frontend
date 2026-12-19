@@ -165,7 +165,7 @@ function ResumePreview({ template, eager = false }) {
 }
 
 function Templates() {
-  // A link can open the page on one category: /templates?category=EuroPass#gallery
+  // A link can open the page on one category: /templates?category=European#gallery
   const [searchParams] = useSearchParams();
   const [filters, setFilters] = useState(() => {
     const category = searchParams.get("category");

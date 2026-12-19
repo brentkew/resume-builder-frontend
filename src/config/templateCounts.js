@@ -3,21 +3,21 @@
  * (index.html repeats the resume total in its meta description).
  *
  * DESIGNS: resume = the templates on the Templates page (scripts/sync-templates.py prints the
- *   number: "66 templates"); coverLetter = the cover letter designs.
+ *   number: "67 templates"); coverLetter = the cover letter designs.
  * LOOKS: the big headline number, designs × counted colours, rounded DOWN to the hundred
- *   (66 × 4 = 264 → "200+"). Kept low on purpose so it sounds realistic: the editor really has
+ *   (67 × 4 = 268 → "200+"). Kept low on purpose so it sounds realistic: the editor really has
  *   14 ready-made colours plus 24 two-tone presets. Show the number of designs next to it.
  */
 
 export const DESIGNS = {
-  resume: 66,
+  resume: 67,
   coverLetter: 20,
 };
 
 // Colours counted per design.
 const COLOURS_COUNTED = { resume: 4, coverLetter: 7 };
 
-/** Round down to a clean, safe number: 264 → "200+", 140 → "100+" (under 100: to the ten). */
+/** Round down to a clean, safe number: 268 → "200+", 140 → "100+" (under 100: to the ten). */
 const roundDown = (n) => {
   const step = n >= 100 ? 100 : 10;
   return `${Math.floor(n / step) * step}+`;
