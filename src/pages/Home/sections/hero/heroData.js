@@ -5,6 +5,7 @@ import corporateBlue from "../../../../assets/images/hero/corporate-blue.webp";
 import mintExecutive from "../../../../assets/images/hero/mint-executive.webp";
 import executiveSplit from "../../../../assets/images/hero/executive-split.webp";
 import coreProfessional from "../../../../assets/images/hero/core-professional.webp";
+import euroStudent from "../../../../assets/images/europe/euro-student.webp";
 import { LOOKS } from "../../../../config/templateCounts";
 
 /*
@@ -70,6 +71,25 @@ export const HERO_TEMPLATES = [
     after: "Cared for 2–3 critical ICU patients per shift with zero medication errors in 2024.",
   },
 ];
+
+/** The European student CV. Only in the hero: it has no matching cover letter yet, so the cover letter sections don't use it. */
+const EURO_STUDENT = {
+  id: "euroStudent",
+  name: "Euro Student",
+  image: euroStudent,
+  accent: "#1f3fae",
+  person: "Chiara Moretti",
+  role: "Data Science Student",
+  company: "Solvento Energy",
+  score: 87,
+  found: "12 of 14",
+  missing: "Tableau, statistics",
+  before: "Did an internship with data and reports.",
+  after: "Built a Python model that predicts daily power use with a 4% error.",
+};
+
+/** Templates in the hero, in order: the first one shows when the page opens. */
+export const HERO_STAGE_TEMPLATES = [EURO_STUDENT, ...HERO_TEMPLATES];
 
 export const HERO_FEATURES = [
   {

@@ -1,5 +1,6 @@
 import Hero from "./sections/Hero";
 import BentoFeatures from "./sections/BentoFeatures";
+import EuropeanTemplates from "./sections/EuropeanTemplates";
 import CareerToolkit from "./sections/CareerToolkit";
 import ATSCheckerShowcase from "./sections/ATSCheckerShowcase";
 import CoverLetterShowcase from "./sections/CoverLetterShowcase";
@@ -22,15 +23,16 @@ const Home = () => {
     <>
       <Hero />
       <BentoFeatures index="01" />
-      <SectionStylesDemo index="02" />
-      <RearrangeSections index="03" />
-      <CareerToolkit index="04" />
-      <ATSCheckerShowcase index="05" />
-      <CoverLetterShowcase index="06" />
-      <EverydayDetails index="07" />
-      <HowItWorks index="08" />
-      <PlansSection index="09" />
-      <FAQ index="10" />
+      <EuropeanTemplates index="02" />
+      <SectionStylesDemo index="03" />
+      <RearrangeSections index="04" />
+      <CareerToolkit index="05" />
+      <ATSCheckerShowcase index="06" />
+      <CoverLetterShowcase index="07" />
+      <EverydayDetails index="08" />
+      <HowItWorks index="09" />
+      <PlansSection index="10" />
+      <FAQ index="11" />
       <FinalCTA />
     </>
   );

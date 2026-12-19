@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import HeroBackdrop from "./HeroBackdrop";
-import { ArrowDown, BadgeCheck, FileDown, LayoutTemplate, Mail } from "lucide-react";
+import { ArrowDown, ArrowRight, BadgeCheck, FileDown, GraduationCap, LayoutTemplate, Mail } from "lucide-react";
 import { Button, TextLink } from "../../../components/site/ui";
 import Link from "../../../components/common/SmartLink";
 import { PRODUCT, START_URL } from "../../../config/site";
 import { DESIGNS, LOOKS } from "../../../config/templateCounts";
 import FeatureList, { FeatureTabs } from "./hero/FeatureList";
 import HeroStage from "./hero/HeroStage";
-import { HERO_FEATURES, HERO_TEMPLATES } from "./hero/heroData";
+import { HERO_FEATURES, HERO_STAGE_TEMPLATES } from "./hero/heroData";
 
 /*
  * Hero with an interactive tour of the main features.
@@ -92,9 +92,9 @@ const prefersReducedMotion = () =>
 
 const TemplatePicker = ({ activeId, onPick }) => (
   <div className="relative z-10 mt-5 flex w-fit max-w-full items-center gap-x-3 rounded-2xl sm:gap-x-4 lg:-mt-12 border border-line bg-white py-2.5 pl-4 pr-5 shadow-[0_10px_30px_-18px_rgba(14,26,43,0.35)] sm:ml-[8%]">
-    <p className="shrink-0 text-[13px] font-semibold text-ink">Try a template</p>
+    <p className="hidden shrink-0 text-[13px] font-semibold text-ink sm:block">Try a template</p>
     <div className="flex gap-2 sm:gap-2.5">
-      {HERO_TEMPLATES.map((template) => {
+      {HERO_STAGE_TEMPLATES.map((template) => {
         const active = template.id === activeId;
         return (
           <button
@@ -114,14 +114,14 @@ const TemplatePicker = ({ activeId, onPick }) => (
       })}
     </div>
     <Link to="/templates" className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-brand underline-offset-4 hover:underline">
-      +{PRODUCT.resumeTemplates - HERO_TEMPLATES.length} more
+      +{PRODUCT.resumeTemplates - HERO_STAGE_TEMPLATES.length} more
     </Link>
   </div>
 );
 
 const Hero = () => {
   const [featureIndex, setFeatureIndex] = useState(0);
-  const [templateId, setTemplateId] = useState(HERO_TEMPLATES[0].id);
+  const [templateId, setTemplateId] = useState(HERO_STAGE_TEMPLATES[0].id);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -138,7 +138,7 @@ const Hero = () => {
   }, []);
 
   const feature = HERO_FEATURES[featureIndex];
-  const template = HERO_TEMPLATES.find((item) => item.id === templateId) || HERO_TEMPLATES[0];
+  const template = HERO_STAGE_TEMPLATES.find((item) => item.id === templateId) || HERO_STAGE_TEMPLATES[0];
 
   // Any choice by the visitor stops the tour, so it never moves under their hands.
   const selectFeature = (index) => {
@@ -155,8 +155,8 @@ const Hero = () => {
     const next = (featureIndex + 1) % HERO_FEATURES.length;
     setFeatureIndex(next);
     if (next === 0) {
-      const current = HERO_TEMPLATES.findIndex((item) => item.id === templateId);
-      setTemplateId(HERO_TEMPLATES[(current + 1) % HERO_TEMPLATES.length].id);
+      const current = HERO_STAGE_TEMPLATES.findIndex((item) => item.id === templateId);
+      setTemplateId(HERO_STAGE_TEMPLATES[(current + 1) % HERO_STAGE_TEMPLATES.length].id);
     }
   };
 
@@ -177,6 +177,18 @@ const Hero = () => {
       <div className="container grid gap-10 pb-32 pt-12 sm:pt-16 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-12 lg:pb-32 lg:pt-14 xl:gap-20">
         {/* Left: promise + features */}
         <div className="min-w-0 max-w-[560px]">
+          <a
+            href="#european-cv"
+            className="group mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3.5 text-[13px] font-semibold text-ink transition-colors hover:border-brand/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:text-[14px]"
+          >
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-marker px-2.5 py-1 text-ink">
+              <GraduationCap size={15} strokeWidth={2} />
+              New
+            </span>
+            European CVs for students
+            <ArrowRight size={15} className="shrink-0 text-brand transition-transform group-hover:translate-x-0.5" />
+          </a>
+
           <h1
             id="hero-heading"
             className="relative z-0 font-display text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] !text-ink sm:text-[58px] xl:text-[64px]"

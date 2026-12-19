@@ -299,9 +299,56 @@ export const TEMPLATES = [
     "preview": "/resume-templates/editorialTimeline.webp"
   },
   {
+    "id": "euroStudent",
+    "name": "Euro Student",
+    "category": "EuroPass",
+    "description": "Two-page European student CV: education first, grouped skills, internships and projects.",
+    "layout": "one-column",
+    "tags": [
+      "ats-friendly"
+    ],
+    "preview": "/resume-templates/euroStudent.webp"
+  },
+  {
+    "id": "euroJobSeeker",
+    "name": "Euro Job Seeker",
+    "category": "EuroPass",
+    "description": "One-column European CV for any job: pale header band, skills first and dates beside every job.",
+    "layout": "one-column",
+    "tags": [
+      "ats-friendly",
+      "color-header"
+    ],
+    "preview": "/resume-templates/euroJobSeeker.webp"
+  },
+  {
+    "id": "euroItProfessional",
+    "name": "Euro IT Professional",
+    "category": "EuroPass",
+    "description": "Two-page European CV for IT people: dark header, grouped tech skills, projects and talks.",
+    "layout": "one-column",
+    "tags": [
+      "ats-friendly",
+      "color-header"
+    ],
+    "preview": "/resume-templates/euroItProfessional.webp"
+  },
+  {
+    "id": "germanLebenslauf",
+    "name": "German Lebenslauf",
+    "category": "EuroPass",
+    "description": "Two-page CV for Germany, Austria and Switzerland: photo, labelled personal details and 03.2022 dates.",
+    "layout": "one-column",
+    "tags": [
+      "ats-friendly",
+      "photo"
+    ],
+    "preview": "/resume-templates/germanLebenslauf.webp"
+  },
+  {
     "id": "europassModern",
     "name": "EuroPass Modern",
-    "category": "Modern",
+    "category": "EuroPass",
     "description": "Pale blue sidebar with round photo, a large name and a dated timeline.",
     "layout": "two-column",
     "tags": [

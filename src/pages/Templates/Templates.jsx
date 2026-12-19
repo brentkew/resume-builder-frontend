@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Link from "../../components/common/SmartLink";
 import { PRODUCT, START_URL } from "../../config/site";
 import { LOOKS } from "../../config/templateCounts";
@@ -164,7 +165,12 @@ function ResumePreview({ template, eager = false }) {
 }
 
 function Templates() {
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  // A link can open the page on one category: /templates?category=EuroPass#gallery
+  const [searchParams] = useSearchParams();
+  const [filters, setFilters] = useState(() => {
+    const category = searchParams.get("category");
+    return categories.includes(category) ? { ...DEFAULT_FILTERS, category } : DEFAULT_FILTERS;
+  });
   const [sortBy, setSortBy] = useState("featured");
 
   const setFilter = (key, value) => setFilters((current) => ({ ...current, [key]: value }));
@@ -278,7 +284,7 @@ function Templates() {
       </section>
 
       {/* Template Gallery */}
-      <section className="px-4 py-16 sm:py-20">
+      <section id="gallery" className="px-4 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
