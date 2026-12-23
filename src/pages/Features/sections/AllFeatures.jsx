@@ -20,6 +20,7 @@ import {
   MousePointerClick,
   Palette,
   PanelBottom,
+  Route,
   ScanSearch,
   SpellCheck,
   SwatchBook,
@@ -72,6 +73,7 @@ const GROUPS = [
       { icon: ScanSearch, title: "ATS checker", text: "Compare your resume with a real job ad.", to: "/ats-checker" },
       { icon: WandSparkles, title: "Tailor to a job", text: "AI suggestions for one job ad. You choose what to use.", to: "/career-tools" },
       { icon: UserRoundSearch, title: "LinkedIn analyzer", text: "Score your profile and see what to fix first.", to: "/career-tools" },
+      { icon: Route, title: "Career Path", text: "Career paths that fit your resume and a 6-week plan.", to: "/career-path", isNew: true },
     ],
   },
   {

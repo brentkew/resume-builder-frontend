@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Rocket, ScanSearch, Search, UserRoundSearch, WandSparkles } from "lucide-react";
+import { BriefcaseBusiness, Rocket, Route, ScanSearch, Search, UserRoundSearch, WandSparkles } from "lucide-react";
 import usePageTitle from "../../components/common/usePageTitle";
 import PageHero from "../../components/site/PageHero";
 import RelatedPages from "../../components/site/RelatedPages";
@@ -12,6 +12,7 @@ const TOOLS = [
   { icon: ScanSearch, name: "ATS checker", text: "Score your resume against a job ad." },
   { icon: WandSparkles, name: "Tailor to a job", text: "AI rewrites your resume for one job." },
   { icon: UserRoundSearch, name: "LinkedIn analyzer", text: "Score your profile, get clear fixes." },
+  { icon: Route, name: "Career Path", text: "Paths that fit your resume, plus a 6-week plan." },
   { icon: BriefcaseBusiness, name: "Job tracker", text: "Every application in one place." },
   { icon: Search, name: "Find jobs", text: "Search jobs that fit your resume.", soon: true },
 ];

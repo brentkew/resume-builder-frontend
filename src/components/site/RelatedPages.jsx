@@ -18,7 +18,7 @@ const RelatedPages = ({ current, title = "Keep exploring", tone = "paper" }) => 
           </SmartLink>
         </div>
 
-        <ul className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
+        <ul className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {pages.map(({ id, path, name, icon: Icon, text }) => (
             <li key={id} className="bg-white">
               <SmartLink to={path} className="group flex h-full flex-col p-5 transition-colors hover:bg-brand-soft/50">

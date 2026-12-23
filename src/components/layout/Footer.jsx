@@ -12,6 +12,7 @@ const footerLinks = {
     { label: "Resume Templates", path: "/templates" },
     { label: "ATS Resume Checker", path: "/ats-checker" },
     { label: "Career Tools", path: "/career-tools" },
+    { label: "Career Path", path: "/career-path" },
     { label: "Pricing", path: "/pricing" },
   ],
 

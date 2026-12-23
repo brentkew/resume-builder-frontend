@@ -1,4 +1,4 @@
-import { Gem, LayoutTemplate, Mail, PenLine, Rocket, ScanSearch } from "lucide-react";
+import { Gem, LayoutTemplate, Mail, PenLine, Rocket, Route, ScanSearch } from "lucide-react";
 import { PRODUCT } from "./site";
 import { LOOKS } from "./templateCounts";
 
@@ -38,6 +38,14 @@ export const FEATURE_PAGES = [
     icon: Rocket,
     title: "Career tools",
     text: "Tailor your resume to a job, check your LinkedIn and track every application.",
+  },
+  {
+    id: "career-path",
+    path: "/career-path",
+    name: "Career Path",
+    icon: Route,
+    title: "Career Path",
+    text: "Career paths that fit your resume, and a 6-week plan to reach the one you choose.",
   },
   {
     id: "templates",

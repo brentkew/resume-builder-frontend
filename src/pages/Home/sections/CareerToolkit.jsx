@@ -2,10 +2,11 @@ import { ArrowRight, BriefcaseBusiness, Check, Clock3, Mail, Rocket, ScanSearch,
 import Link from "../../../components/common/SmartLink";
 import { SectionHead, SectionOpener } from "../../../components/site/ui";
 import { START_URL } from "../../../config/site";
+import CareerPathCard from "./CareerPathCard";
 
 /*
  * Career tools as one story — a single application from job ad to interview:
- * Check → Tailor → Apply → Track, then the LinkedIn analyzer and Find Jobs (coming soon).
+ * Check → Tailor → Apply → Track, then the LinkedIn analyzer, Find Jobs (coming soon) and Career Path.
  * A rounded navy panel (with white around it) so it reads as its own block after the white builder
  * section; white step cards on it. Example content throughout
  * (one person, Michelle Smith, applying to Northwind), so the steps read as one journey.
@@ -307,6 +308,8 @@ const CareerToolkit = ({ index = "02" }) => (
           <LinkedinCard />
           <FindJobsCard />
         </div>
+
+        <CareerPathCard className="mt-5 border-white" />
 
         <p className="mt-6 text-center text-[12px] text-white/40">Examples use sample data.</p>
       </div>

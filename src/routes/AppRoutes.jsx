@@ -10,6 +10,7 @@ import About from "../pages/About/About";
 import Features from "../pages/Features/Features";
 import ResumeBuilderPage from "../pages/Product/ResumeBuilderPage";
 import ATSCheckerPage from "../pages/Product/ATSCheckerPage";
+import CareerPathPage from "../pages/Product/CareerPathPage";
 import CoverLettersPage from "../pages/Product/CoverLettersPage";
 import CareerToolsPage from "../pages/Product/CareerToolsPage";
 import PricingPage from "../pages/Product/PricingPage";
@@ -62,6 +63,7 @@ const AppRoutes = () => {
         <Route path="/ats-checker" element={<ATSCheckerPage />} />
         <Route path="/cover-letters" element={<CoverLettersPage />} />
         <Route path="/career-tools" element={<CareerToolsPage />} />
+        <Route path="/career-path" element={<CareerPathPage />} />
         <Route path="/pricing" element={<PricingPage />} />
 
         {/* Legal (public). Company details come from the API: see config/legal.js */}

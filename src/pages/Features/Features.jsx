@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, BriefcaseBusiness, LayoutGrid, Search, UserRoundSearch, WandSparkles, ScanSearch } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, LayoutGrid, Route, Search, UserRoundSearch, WandSparkles, ScanSearch } from "lucide-react";
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Link from "../../components/common/SmartLink";
@@ -16,6 +16,7 @@ import QualityChecks from "./sections/QualityChecks";
 import AllFeatures from "./sections/AllFeatures";
 import strengthScreen from "../../assets/images/resume-strength-speed.png";
 import resultsScreen from "../../assets/images/resume-builder-analys-result-2.png";
+import CareerPathCard from "../Home/sections/CareerPathCard";
 
 /*
  * Features hub: links to a full page for each product area, then the section styles (clickable
@@ -85,6 +86,7 @@ const CAREER_TOOLS = [
   { icon: ScanSearch, label: "Check against a job" },
   { icon: WandSparkles, label: "Tailor to a job" },
   { icon: UserRoundSearch, label: "LinkedIn analyzer" },
+  { icon: Route, label: "Career Path" },
   { icon: BriefcaseBusiness, label: "Job tracker" },
   { icon: Search, label: "Find jobs", soon: true },
 ];
@@ -96,7 +98,7 @@ const ToolsGrid = () => (
       <SectionHead
         title={
           <span id="tools-heading">
-            Six pages, <Marker>one account.</Marker>
+            Seven pages, <Marker>one account.</Marker>
           </span>
         }
         intro="Open any tool for the full tour — what it does, how it looks, and what's free."
@@ -146,6 +148,8 @@ const ToolsGrid = () => (
             ))}
           </span>
         </ToolCard>
+
+        <CareerPathCard className="lg:col-span-12" />
 
         <Link
           to={pageById("pricing").path}
