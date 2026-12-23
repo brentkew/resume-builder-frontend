@@ -5,7 +5,7 @@ export const TEMPLATES = [
     "id": "coreProfessional",
     "name": "Core Professional",
     "category": "Professional",
-    "description": "Dark intro box, grey side column with skill chips and diamond-and-chevron headings.",
+    "description": "Leaf-shaped dark intro box, two-tone columns with skill chips and matching icon headings.",
     "layout": "two-column",
     "tags": [
       "sidebar"
@@ -75,7 +75,7 @@ export const TEMPLATES = [
     "id": "midnightCorner",
     "name": "Midnight Corner",
     "category": "Modern",
-    "description": "Grey intro box with a ringed photo, navy contact box and a pale blue skills column.",
+    "description": "Grey intro panel with a ringed photo, a navy night-sky corner with a crescent moon and a pale blue column.",
     "layout": "two-column",
     "tags": [
       "sidebar",
@@ -87,7 +87,7 @@ export const TEMPLATES = [
     "id": "eucalyptus",
     "name": "Eucalyptus",
     "category": "Creative",
-    "description": "Teal and gold two-column layout with diamond headings and tinted skill chips.",
+    "description": "Teal and gold two-column layout with leaf sprig headings and tinted skill chips.",
     "layout": "two-column",
     "tags": [
       "photo"
