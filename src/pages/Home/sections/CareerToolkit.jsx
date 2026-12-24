@@ -9,7 +9,7 @@ import CareerPathCard from "./CareerPathCard";
  * Check → Tailor → Apply → Track, then the LinkedIn analyzer, Find Jobs (coming soon) and Career Path.
  * A rounded navy panel (with white around it) so it reads as its own block after the white builder
  * section; white step cards on it. Example content throughout
- * (one person, Michelle Smith, applying to Northwind), so the steps read as one journey.
+ * (one person, Inês Carvalho, applying to Northwind), so the steps read as one journey.
  *
  * id="career-tools" lets other pages link straight to this section.
  */
@@ -63,7 +63,7 @@ const TailorVisual = () => (
       <span className="rounded-md bg-brand px-2 py-0.5 text-[11px] text-white">4 changes</span>
     </p>
     <p className="mt-2.5 text-[13px] leading-relaxed">
-      Key account manager with 7 years in <Added>B2B SaaS</Added>, growing a €4M book through{" "}
+      Customer success manager with 10 years in <Added>B2B SaaS</Added>, growing a €14M book through{" "}
       <Added>accurate forecasting</Added> and long-term client plans.
     </p>
     <p className="mt-3 text-[12px] font-semibold text-brand">Job match 72% → 91%</p>
@@ -72,16 +72,16 @@ const TailorVisual = () => (
 
 const ApplyVisual = () => (
   <Paper className="overflow-hidden p-0">
-    <div className="bg-[#3370da] px-4 py-3">
-      <p className="text-[13px] font-semibold text-white">Michelle Smith</p>
-      <p className="text-[11px] text-white/80">Key Account Manager</p>
+    <div className="bg-[#2563eb] px-4 py-3">
+      <p className="text-[13px] font-semibold text-white">Inês Carvalho</p>
+      <p className="text-[11px] text-white/80">Customer Success Manager</p>
     </div>
     <div className="space-y-1.5 px-4 py-3.5">
       <p className="text-[12px] text-ink-soft">Dear Hiring Team at Northwind,</p>
       {["100%", "92%", "96%", "58%"].map((w, i) => (
         <div key={i} className="h-[5px] rounded-full bg-paper-deep" style={{ width: w }} />
       ))}
-      <p className="pt-1 text-[12px] font-semibold text-[#3370da]">Michelle Smith</p>
+      <p className="pt-1 text-[12px] font-semibold text-[#2563eb]">Inês Carvalho</p>
     </div>
   </Paper>
 );
@@ -232,7 +232,7 @@ const FindJobsCard = () => (
       </p>
     </div>
     <div aria-hidden="true" className="mt-6 space-y-2 opacity-60">
-      {["Key Account Manager · Berlin", "Account Director · Remote"].map((job) => (
+      {["Customer Success Manager · Berlin", "Head of Customer Success · Remote"].map((job) => (
         <div key={job} className="flex items-center justify-between rounded-xl border border-white/10 px-3.5 py-2.5 text-[13px] text-white/80">
           {job}
           <span className="h-2 w-10 rounded-full bg-white/15" />

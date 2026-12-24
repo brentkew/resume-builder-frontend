@@ -54,8 +54,8 @@ const Header = ({ compact }) => (
     <div className={`flex items-center gap-2 ${compact ? "flex-col items-start" : ""}`}>
       <span className="h-[clamp(18px,2.4vw,30px)] w-[clamp(18px,2.4vw,30px)] shrink-0 rounded-full bg-white/20 ring-2 ring-white/30" />
       <span>
-        <span className="block font-display text-[clamp(9.5px,1.15vw,14px)] font-semibold leading-tight">Michelle Smith</span>
-        <span className="block text-[clamp(6.5px,0.7vw,8.5px)] text-white/70">Key Account Manager</span>
+        <span className="block font-display text-[clamp(9.5px,1.15vw,14px)] font-semibold leading-tight">Inês Carvalho</span>
+        <span className="block text-[clamp(6.5px,0.7vw,8.5px)] text-white/70">Customer Success Manager</span>
       </span>
     </div>
   </div>

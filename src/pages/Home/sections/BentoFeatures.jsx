@@ -301,7 +301,7 @@ const ExportCard = () => (
       <div className="flex items-center gap-3 rounded-xl border border-line bg-white p-3">
         <Download size={16} className="shrink-0 text-ink-soft" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-semibold text-ink">Michelle-Smith-Resume.pdf</span>
+          <span className="block truncate text-[13px] font-semibold text-ink">Ines-Carvalho-Resume.pdf</span>
           <span className="block text-[12px] text-ink-soft">1 page · A4</span>
         </span>
         <span className="rounded-md bg-brand px-2.5 py-1 text-[12px] font-semibold text-white">PDF</span>

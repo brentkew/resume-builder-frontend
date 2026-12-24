@@ -62,7 +62,7 @@ const SendVisual = () => (
         <FileText size={17} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-semibold text-ink">Michelle-Smith-Resume.pdf</span>
+        <span className="block truncate text-[13px] font-semibold text-ink">Ines-Carvalho-Resume.pdf</span>
         <span className="block text-[11px] text-ink-soft">1 page · ready to send</span>
       </span>
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
