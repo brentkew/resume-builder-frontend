@@ -1,21 +1,18 @@
 import {
-  Award,
-  Compass,
-  FileDown,
+  EyeOff,
   FileUp,
   GitCompareArrows,
-  Globe,
+  Landmark,
+  Lightbulb,
   ListChecks,
   Route,
-  Search,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
 } from "lucide-react";
 import usePageTitle from "../../components/common/usePageTitle";
 import PageHero from "../../components/site/PageHero";
-import RelatedPages from "../../components/site/RelatedPages";
 import { Button, Marker, SectionHead, SectionOpener } from "../../components/site/ui";
+import CareerPathResult from "./CareerPathResult";
 import FinalCTA from "../Home/sections/FinalCTA";
 import { START_URL } from "../../config/site";
 import resultScreen from "../../assets/images/career-path-result.webp";
@@ -44,21 +41,28 @@ const STEPS = [
   },
 ];
 
-const OUTPUTS = [
-  { icon: Compass, title: "Paths that fit you", text: "Based on what is really in your resume, not a generic quiz." },
-  { icon: ListChecks, title: "Weekly checklist", text: "6 weeks, 30 small tasks. Your ticks are saved." },
-  { icon: TrendingUp, title: "Skills to learn", text: "Step by step, with how to show each skill to employers." },
-  { icon: Award, title: "Certificates worth having", text: "Real certificates from a checked list, with their official pages." },
-  { icon: Search, title: "Job titles to search", text: "The titles employers use, ready to copy into a job board." },
-  { icon: Globe, title: "Official websites", text: "Government job and work portals of the country you chose." },
-  { icon: FileDown, title: "Printable PDF", text: "Your whole plan as a clean checklist to track on paper." },
-  { icon: Sparkles, title: "How it was made", text: "See what the AI read and checked, in plain words." },
-];
-
 const NOTES = [
-  "Your email, phone number and links are removed before the AI reads your resume.",
-  "No salary guesses, visa advice or company names. For rules, we link to the official websites.",
-  "AI can be wrong. Use the plan as a starting point and check important facts yourself.",
+  {
+    icon: EyeOff,
+    title: "Your details stay private",
+    text: "Your email, phone number and links are removed before the AI reads your resume.",
+    card: "border-emerald-200 bg-emerald-50",
+    badge: "bg-emerald-600",
+  },
+  {
+    icon: Landmark,
+    title: "Official sources for rules",
+    text: "No salary guesses, visa advice or company names. For rules, we link to the official websites.",
+    card: "border-blue-200 bg-blue-50",
+    badge: "bg-brand",
+  },
+  {
+    icon: Lightbulb,
+    title: "Check the important facts",
+    text: "AI can be wrong. Use the plan as a starting point and check important facts yourself.",
+    card: "border-amber-200 bg-amber-50",
+    badge: "bg-amber-600",
+  },
 ];
 
 /** Top part of the real result, cropped, in a simple frame. */
@@ -113,42 +117,18 @@ const WhatYouGet = () => (
   <section aria-labelledby="cp-get-heading" className="border-t border-line bg-paper py-20 sm:py-24">
     <div className="container">
       <SectionOpener index="02" label="What you get" icon={Sparkles} />
-      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
-        <div>
-          <SectionHead
-            title={
-              <span id="cp-get-heading">
-                A real plan, <Marker>not a guess.</Marker>
-              </span>
-            }
-            intro="Scroll through a full result. Yours is made from your own resume, country and goal."
-            className="[&>h2]:mt-0"
-          />
-          <ul className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-            {OUTPUTS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3.5">
-                <Icon size={20} className="mt-0.5 shrink-0 text-brand" />
-                <span>
-                  <span className="block text-[16px] font-semibold text-ink">{title}</span>
-                  <span className="mt-1 block text-[15px] leading-relaxed text-ink-soft">{text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <Button to={START_URL} className="mt-10">
-            Find my career path
-          </Button>
-        </div>
-
-        {/* The whole result, scrollable */}
-        <figure className="relative">
-          <div className="overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-[0_30px_70px_-35px_rgba(14,26,43,0.45)]">
-            <div tabIndex={0} aria-label="Full example result, scrollable" className="max-h-[720px] overflow-y-auto overscroll-contain rounded-xl">
-              <img src={resultScreen} alt="Full Career Path result with weekly checklist, job titles, skills and certificates (example)" loading="lazy" decoding="async" className="block w-full" />
-            </div>
-          </div>
-          <figcaption className="absolute -top-3 left-5 rounded-full bg-marker px-3 py-1 text-[12px] font-semibold text-ink">Example · scroll inside</figcaption>
-        </figure>
+      <SectionHead
+        title={
+          <span id="cp-get-heading">
+            A real plan, <Marker>not a guess.</Marker>
+          </span>
+        }
+        intro="Here is an example, part by part. Yours is made from your own resume, country and goal."
+        className="relative z-0 mt-10 [&>h2]:mt-0"
+      />
+      <CareerPathResult />
+      <div className="mt-14 text-center">
+        <Button to={START_URL}>Find my career path</Button>
       </div>
     </div>
   </section>
@@ -156,15 +136,24 @@ const WhatYouGet = () => (
 
 const GoodToKnow = () => (
   <section aria-labelledby="cp-notes-heading" className="border-t border-line bg-white py-16 sm:py-20">
-    <div className="container grid gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
-      <h2 id="cp-notes-heading" className="flex items-center gap-2.5 font-display text-[22px] font-semibold tracking-[-0.02em] !text-ink">
-        <ShieldCheck size={22} className="text-brand" />
-        Good to know
-      </h2>
-      <ul className="grid gap-6 md:grid-cols-3">
-        {NOTES.map((note) => (
-          <li key={note} className="border-l-2 border-brand/30 pl-4 text-[15px] leading-relaxed text-ink-soft">
-            {note}
+    <div className="container">
+      <SectionOpener index="03" label="Good to know" icon={ShieldCheck} />
+      <SectionHead
+        title={
+          <span id="cp-notes-heading">
+            Honest and <Marker>private.</Marker>
+          </span>
+        }
+        className="relative z-0 mt-10 [&>h2]:mt-0"
+      />
+      <ul className="mt-10 grid gap-5 md:grid-cols-3">
+        {NOTES.map(({ icon: Icon, title, text, card, badge }) => (
+          <li key={title} className={`rounded-2xl border p-6 ${card}`}>
+            <span className={`flex h-11 w-11 items-center justify-center rounded-xl text-white ${badge}`}>
+              <Icon size={21} aria-hidden="true" />
+            </span>
+            <h3 className="mt-5 text-[18px] font-semibold !text-ink">{title}</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{text}</p>
           </li>
         ))}
       </ul>
@@ -194,7 +183,6 @@ const CareerPathPage = () => {
       <HowItWorks />
       <WhatYouGet />
       <GoodToKnow />
-      <RelatedPages current="career-path" tone="white" />
       <FinalCTA />
     </>
   );
